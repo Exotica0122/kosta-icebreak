@@ -59,7 +59,7 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
       <p className="mute">{T("승인하기 전엔 아무도 가면을 못 봐요. 이상하거나 너무 뻔하면 다시 만들고, 빼고 싶으면 숨기세요.", "Nobody sees a mask until you approve it. Redo anything that feels off or too obvious, or hide it to leave that person out.")}</p>
       {testMode && <p className="notice">{T("테스트 모드: 임시 글과 그림이에요. API 키를 넣으면 진짜 AI가 켜져요.", "Test mode: placeholder writing and art. Real AI turns on once the API keys are set.")}</p>}
 
-      <div className="stack">
+      <div className="stack review-grid">
         {items.map((item) => (
           <ReviewCard key={item.playerId} code={code} hostKey={hostKey} item={item} />
         ))}

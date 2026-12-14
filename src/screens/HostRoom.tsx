@@ -69,6 +69,7 @@ function HostLobby({ code, hostKey }: { code: string; hostKey: string }) {
         <LangToggle />
       </div>
 
+      <div className="lobby-split">
       <div className="card lemon stack tilt-l" style={{ alignItems: "center" }}>
         <small style={{ color: "var(--ink)" }}>{T("QR 찍고 들어와!", "Scan to join", "Scan to join · QR 찍고 들어와!")}</small>
         {qr ? <img className="qr" src={qr} alt={`QR code for ${url}`} /> : <div className="qr" style={{ aspectRatio: "1" }} />}
@@ -76,9 +77,12 @@ function HostLobby({ code, hostKey }: { code: string; hostKey: string }) {
         <small style={{ color: "var(--ink)", wordBreak: "break-all", textAlign: "center" }}>{url}</small>
       </div>
 
-      <h3>{L("들어온 친구들", "Players")} · {count} / 12</h3>
-      {players === undefined ? <Loading /> : <PlayerList players={players} onKick={onKick} />}
-      {error && <p className="error">{error}</p>}
+      <section className="stack">
+        <h3>{L("들어온 친구들", "Players")} · {count} / 12</h3>
+        {players === undefined ? <Loading /> : <PlayerList players={players} onKick={onKick} />}
+        {error && <p className="error">{error}</p>}
+      </section>
+      </div>
 
       <div className="spacer" />
       <p className="mute center-text">{T("다 들어왔어요? 모두의 폰에서 TMI 질문을 시작해요.", "Everyone in? Start the TMI form on every phone.")}</p>
