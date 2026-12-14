@@ -58,9 +58,9 @@ export function Final({ auth }: { auth: Auth }) {
       <h1>{L("순위", "Leaderboard")}</h1>
 
       <ol className="ranking">
-        {f.ranking.map((p, i) => (
-          <li key={p._id} className={`${p.isMe ? "me" : ""} ${i === 0 ? "first" : ""}`}>
-            <span className="rank">{i + 1}</span>
+        {f.ranking.map((p) => (
+          <li key={p._id} className={`${p.isMe ? "me" : ""} ${p.score === f.ranking[0].score ? "first" : ""}`}>
+            <span className="rank">{f.ranking.findIndex((q) => q.score === p.score) + 1}</span>
             <span className="who">{p.nickname}</span>
             <b>{p.score}</b>
           </li>
@@ -68,12 +68,12 @@ export function Final({ auth }: { auth: Auth }) {
       </ol>
 
       <div className="awards">
-        <div className="card lemon tilt-l">
+        <div className="card lemon">
           <small style={{ color: "var(--ink)" }}>{L("최고의 연기자", "Best fooler")}</small>
           <h3>{f.bestFooler ? f.bestFooler.nickname : T("없음!", "Nobody!")}</h3>
           <small style={{ color: "var(--ink)" }}>{f.bestFooler ? T(`한 라운드에 ${f.bestFooler.fooled}명 속임`, `fooled ${f.bestFooler.fooled} in one round`) : T("다들 너무 쉽게 들켰어요", "Everyone was too easy to guess")}</small>
         </div>
-        <div className="card sky tilt-r">
+        <div className="card sky">
           <small style={{ color: "var(--ink)" }}>{L("매의 눈", "Sharpest eye")}</small>
           <h3>{f.sharpestEye ? f.sharpestEye.nickname : T("없음!", "Nobody!")}</h3>
           <small style={{ color: "var(--ink)" }}>{f.sharpestEye ? T(`첫 힌트에서 ${f.sharpestEye.count}번 맞힘`, `${f.sharpestEye.count} right on clue 1`) : T("첫 힌트에서 맞힌 사람 없음", "No first-clue guesses")}</small>
@@ -84,7 +84,7 @@ export function Final({ auth }: { auth: Auth }) {
       <div className="sheet">
         {f.stickers.map((s, i) => (
           <figure key={i} className={s.isMe ? "me" : ""}>
-            <Sticker url={s.imageUrl} alt={s.name} size="100%" tilt={[-4, 3, -2, 5, -5, 2][i % 6]} />
+            <Sticker url={s.imageUrl} alt={s.name} size="100%" tilt={[-2, 2, -1, 1.5][i % 4]} />
             <figcaption>
               <b>{s.nickname}</b>
               <small>{s.name}</small>

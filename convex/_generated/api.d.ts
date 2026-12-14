@@ -20,6 +20,7 @@ import type * as players from "../players.js";
 import type * as profiles from "../profiles.js";
 import type * as questions from "../questions.js";
 import type * as rooms from "../rooms.js";
+import type * as rules from "../rules.js";
 
 import type {
   ApiFromModules,
@@ -40,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   profiles: typeof profiles;
   questions: typeof questions;
   rooms: typeof rooms;
+  rules: typeof rules;
 }>;
 
 /**

@@ -129,7 +129,7 @@ function PlayerLobby({ code, seatToken, meId, nickname }: { code: string; seatTo
         <span>{T("방", "Room")} {code}</span>
         <LangToggle />
       </div>
-      <div className="card lemon tilt-l stack">
+      <div className="card lemon stack">
         <h2>{T(`${nickname}, 들어왔어!`, `You're in, ${nickname}!`, `${nickname}, 들어왔어!`)}</h2>
         <p>{T("조장이 시작할 때까지 기다려 주세요. 이 화면을 켜 두세요. 꺼져도 QR을 다시 찍으면 원래 자리로 돌아와요.", "Wait for your 조장 to start. Keep this page open; if it closes, scanning the QR again puts you back in your seat.", "You're in. Wait for your 조장 to start. Keep this page open; if it closes, scanning the QR again puts you back in your seat.")}</p>
       </div>

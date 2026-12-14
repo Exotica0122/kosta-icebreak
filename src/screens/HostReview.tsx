@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { MIN_PLAYERS } from "../../convex/rules";
 import type { Id } from "../../convex/_generated/dataModel";
 import { Loading, Pill, Sticker } from "../components/bits";
 import { errorMessage } from "../lib/session";
@@ -18,7 +19,7 @@ const STATUS: Record<string, { tone: "ok" | "wait" | "bad" | "plain"; ko: string
   FAILED: { tone: "bad", ko: "실패", en: "Failed" },
 };
 
-export function HostReview({ code, hostKey }: { code: string; hostKey: string }) {
+export function HostReview({ code, hostKey, playing = false }: { code: string; hostKey: string; playing?: boolean }) {
   const items = useQuery(api.characters.review, { code, hostKey });
   const start = useMutation(api.game.start);
   const [error, setError] = useState<string | null>(null);
@@ -32,8 +33,8 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
   const blocker =
     pending > 0
       ? T(`가면 ${pending}개를 아직 결정해야 해요`, `${pending} mask${pending > 1 ? "s" : ""} still need a decision`)
-      : approved < 3
-        ? T("가면을 3개 이상 승인해야 시작할 수 있어요", "Approve at least 3 masks to start")
+      : approved < MIN_PLAYERS
+        ? T(`가면을 ${MIN_PLAYERS}개 이상 승인해야 시작할 수 있어요`, `Approve at least ${MIN_PLAYERS} masks to start`)
         : null;
 
   async function onStart() {
@@ -57,6 +58,14 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
       </div>
       <h2>{L("가면 검토", "Check the masks")}</h2>
       <p className="mute">{T("승인하기 전엔 아무도 가면을 못 봐요. 이상하거나 너무 뻔하면 다시 만들고, 빼고 싶으면 숨기세요.", "Nobody sees a mask until you approve it. Redo anything that feels off or too obvious, or hide it to leave that person out.")}</p>
+      {playing && (
+        <p className="notice">
+          {T(
+            "같이 플레이하니까 다른 친구들의 가면은 비밀이에요. AI가 친절하게 쓰도록 돼 있어요. 친구가 원하면 다시 만들거나 숨길 수 있어요.",
+            "You're playing too, so everyone else's mask stays secret from you. The AI is set to keep them kind. If a friend asks, you can still redo or hide theirs.",
+          )}
+        </p>
+      )}
       {testMode && <p className="notice">{T("테스트 모드: 임시 글과 그림이에요. API 키를 넣으면 진짜 AI가 켜져요.", "Test mode: placeholder writing and art. Real AI turns on once the API keys are set.")}</p>}
 
       <div className="stack review-grid">
@@ -102,7 +111,10 @@ function ReviewCard({ code, hostKey, item }: { code: string; hostKey: string; it
         <b style={{ flex: 1, fontFamily: "var(--display)", fontSize: 19 }}>{item.nickname}</b>
         <Pill tone={status.tone}>{L(status.ko, status.en)}</Pill>
       </div>
-      {c && (c.status === "READY" || c.status === "APPROVED" || c.status === "HIDDEN") && (
+      {c && item.hidden && (c.status === "READY" || c.status === "APPROVED" || c.status === "HIDDEN") && (
+        <p className="mute">{T("가면 준비 완료 · 내용은 비밀", "Mask ready · contents hidden")}</p>
+      )}
+      {c && !item.hidden && (c.status === "READY" || c.status === "APPROVED" || c.status === "HIDDEN") && (
         <>
           <div className="row" style={{ alignItems: "flex-start" }}>
             <Sticker url={c.imageUrl} alt={c.nameEn ?? ""} size={104} />

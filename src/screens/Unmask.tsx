@@ -28,7 +28,7 @@ export function Unmask({ auth }: { auth: Auth }) {
       </div>
       <div className="reveal" key={r.roundIdx}>
         <div className="peel">
-          <Sticker url={r.imageUrl} alt={r.name} size={150} tilt={-8} />
+          <Sticker url={r.imageUrl} alt={r.name} size={150} tilt={-3} />
         </div>
         <div className="namecard stamp">{r.maskNickname}</div>
       </div>
@@ -58,7 +58,7 @@ export function Unmask({ auth }: { auth: Auth }) {
       </div>
 
       {r.askQuestion && (
-        <div className="card lemon tilt-l stack" style={{ gap: 4 }}>
+        <div className="card lemon stack" style={{ gap: 4 }}>
           <b style={{ fontFamily: "var(--display)", color: "var(--tomato-ink)" }}>{T(`${r.maskNickname}한테 물어보기`, `Ask ${r.maskNickname}`, `${r.maskNickname}한테 물어보기 · Ask`)}</b>
           <p>{r.askQuestion}</p>
         </div>

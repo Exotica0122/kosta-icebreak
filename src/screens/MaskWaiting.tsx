@@ -20,7 +20,7 @@ export function MaskWaiting({ code, seatToken }: { code: string; seatToken: stri
           <div className="center">
             <Sticker url={mine.imageUrl} alt={mine.nameEn ?? T("내 캐릭터", "Your character")} size={230} tilt={-3} />
           </div>
-          <div className="card lemon tilt-l stack">
+          <div className="card lemon stack">
             <h3>{lang === "en" ? mine.nameEn : mine.name}</h3>
             {lang === "both" && <p>{mine.nameEn}</p>}
           </div>

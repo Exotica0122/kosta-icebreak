@@ -51,7 +51,7 @@ export function Home() {
       </div>
       <p>{T("모두가 자기 TMI로 만든 가면 캐릭터가 돼요. 가면 뒤의 친구를 맞혀봐!", "Everyone becomes a masked character made from their own TMI. Guess who's behind each mask!", "Everyone becomes a masked character made from their own TMI. Guess who's behind each mask! · 가면 뒤의 친구를 맞혀봐!")}</p>
 
-      <form className="card stack tilt-l" onSubmit={join}>
+      <form className="card stack" onSubmit={join}>
         <label>
           {L("방 코드", "Room code")}
           <input

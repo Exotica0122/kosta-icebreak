@@ -3,12 +3,12 @@ import { internalMutation, mutation, query, type MutationCtx, type QueryCtx } fr
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canSeeRoom, requireHost, requirePlayer, roomByCode, roomPlayers } from "./lib";
+import { MIN_PLAYERS } from "./rules";
 
 export const CLUE_MS = 35_000;
 const POINTS = [0, 300, 200, 100];
 const FOOL_POINTS = 100;
 const FOOL_CAP = 400;
-const MIN_MASKS = 3;
 
 async function startClue(ctx: MutationCtx, room: Doc<"rooms">, patch: Partial<Doc<"rooms">>) {
   const step = (room.step ?? 0) + 1;
@@ -81,7 +81,7 @@ export const start = mutation({
     const undecided = characters.filter((c) => c.status !== "APPROVED" && c.status !== "HIDDEN");
     if (undecided.length > 0) throw new ConvexError("Approve or hide every mask first");
     const order = characters.filter((c) => c.status === "APPROVED").map((c) => c._id);
-    if (order.length < MIN_MASKS) throw new ConvexError(`You need at least ${MIN_MASKS} approved masks`);
+    if (order.length < MIN_PLAYERS) throw new ConvexError(`You need at least ${MIN_PLAYERS} approved masks`);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [order[i], order[j]] = [order[j], order[i]];

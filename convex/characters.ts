@@ -33,6 +33,7 @@ async function hostCharacter(ctx: MutationCtx, code: string, hostKey: string, ch
 
 const reviewItem = v.object({
   playerId: v.id("players"),
+  hidden: v.boolean(),
   nickname: v.string(),
   answered: v.boolean(),
   character: v.union(
@@ -63,18 +64,21 @@ export const review = query({
           .query("characters")
           .withIndex("by_player", (q) => q.eq("playerId", p._id))
           .unique();
+        // A host who also plays must not see anyone else's mask.
+        const hidden = !!room.hostPlayerId && p._id !== room.hostPlayerId;
         return {
           playerId: p._id,
+          hidden,
           nickname: p.nickname,
           answered: p.submittedAt !== undefined,
           character: c && {
             _id: c._id,
             status: c.status,
-            name: c.name,
-            nameEn: c.nameEn,
-            clues: c.clues,
-            askQuestion: c.askQuestion,
-            imageUrl: c.imageId ? await ctx.storage.getUrl(c.imageId) : null,
+            name: hidden ? undefined : c.name,
+            nameEn: hidden ? undefined : c.nameEn,
+            clues: hidden ? undefined : c.clues,
+            askQuestion: hidden ? undefined : c.askQuestion,
+            imageUrl: !hidden && c.imageId ? await ctx.storage.getUrl(c.imageId) : null,
             testMode: c.testMode ?? false,
             error: c.error,
           },

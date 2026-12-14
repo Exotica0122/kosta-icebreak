@@ -1,6 +1,30 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
-import { MAX_PLAYERS, canSeeRoom, cleanNickname, randomToken, roomByCode } from "./lib";
+import { mutation, query, type MutationCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { MAX_PLAYERS, canSeeRoom, cleanNickname, randomToken, requireHost, roomByCode } from "./lib";
+
+async function addPlayer(ctx: MutationCtx, room: Doc<"rooms">, nickname: string) {
+  const name = cleanNickname(nickname);
+  if (name.length < 1 || name.length > 12) {
+    throw new ConvexError("Nickname must be 1–12 characters");
+  }
+  const nicknameKey = name.toLowerCase();
+  const taken = await ctx.db
+    .query("players")
+    .withIndex("by_room_and_nicknameKey", (q) => q.eq("roomId", room._id).eq("nicknameKey", nicknameKey))
+    .unique();
+  if (taken) throw new ConvexError("Someone already has that nickname");
+
+  const existing = await ctx.db
+    .query("players")
+    .withIndex("by_room", (q) => q.eq("roomId", room._id))
+    .take(MAX_PLAYERS);
+  if (existing.length >= MAX_PLAYERS) throw new ConvexError("This room is full");
+
+  const seatToken = randomToken();
+  const playerId = await ctx.db.insert("players", { roomId: room._id, nickname: name, nicknameKey, seatToken, score: 0 });
+  return { seatToken, playerId };
+}
 
 export const join = mutation({
   args: { code: v.string(), nickname: v.string() },
@@ -11,34 +35,20 @@ export const join = mutation({
     if (room.phase !== "LOBBY" && room.phase !== "PROFILE") {
       throw new ConvexError("This game has already started");
     }
+    const { seatToken } = await addPlayer(ctx, room, nickname);
+    return { seatToken };
+  },
+});
 
-    const name = cleanNickname(nickname);
-    if (name.length < 1 || name.length > 12) {
-      throw new ConvexError("Nickname must be 1–12 characters");
-    }
-    const nicknameKey = name.toLowerCase();
-    const taken = await ctx.db
-      .query("players")
-      .withIndex("by_room_and_nicknameKey", (q) =>
-        q.eq("roomId", room._id).eq("nicknameKey", nicknameKey),
-      )
-      .unique();
-    if (taken) throw new ConvexError("Someone already has that nickname");
-
-    const existing = await ctx.db
-      .query("players")
-      .withIndex("by_room", (q) => q.eq("roomId", room._id))
-      .take(MAX_PLAYERS);
-    if (existing.length >= MAX_PLAYERS) throw new ConvexError("This room is full");
-
-    const seatToken = randomToken();
-    await ctx.db.insert("players", {
-      roomId: room._id,
-      nickname: name,
-      nicknameKey,
-      seatToken,
-      score: 0,
-    });
+export const hostJoin = mutation({
+  args: { code: v.string(), hostKey: v.string(), nickname: v.string() },
+  returns: v.object({ seatToken: v.string() }),
+  handler: async (ctx, { code, hostKey, nickname }) => {
+    const room = await requireHost(ctx, code, hostKey);
+    if (room.phase !== "LOBBY") throw new ConvexError("Join before the TMI form starts");
+    if (room.hostPlayerId) throw new ConvexError("You're already playing");
+    const { seatToken, playerId } = await addPlayer(ctx, room, nickname);
+    await ctx.db.patch(room._id, { hostPlayerId: playerId });
     return { seatToken };
   },
 });

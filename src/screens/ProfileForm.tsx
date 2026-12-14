@@ -113,12 +113,13 @@ function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken
 
 function Field({ q, value, onChange }: { q: Question; value: string; onChange: (v: string) => void }) {
   if (q.kind === "choice") {
+    const compact = q.options!.length > 6;
     return (
       <fieldset className="card stack">
         <legend className="qlabel">
           <QLabel q={q} />
         </legend>
-        <div className={`chips ${q.options!.length > 6 ? "many" : ""}`}>
+        <div className={`chips ${compact ? "many" : ""}`}>
           {q.options!.map((o) => (
             <button
               key={o.value}
@@ -127,7 +128,7 @@ function Field({ q, value, onChange }: { q: Question; value: string; onChange: (
               aria-pressed={value === o.value}
               onClick={() => onChange(o.value)}
             >
-              {o.labelKo ? L(o.labelKo, o.label) : o.label}
+              {!o.labelKo ? o.label : compact && o.value !== "?" ? T(o.labelKo, o.label, o.labelKo) : L(o.labelKo, o.label)}
             </button>
           ))}
         </div>

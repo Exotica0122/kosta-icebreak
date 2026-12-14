@@ -14,6 +14,8 @@ const MBTI = [
   "ESTP", "ESFP", "ENFP", "ENTP", "ESTJ", "ESFJ", "ENFJ", "ENTJ",
 ];
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
 export const PROFILE_PAGES: ProfilePage[] = [
   {
     ko: "가볍게",
@@ -44,26 +46,26 @@ export const PROFILE_PAGES: ProfilePage[] = [
         ko: "태어난 달",
         en: "Birth month",
         kind: "choice",
-        options: Array.from({ length: 12 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}월` })),
+        options: MONTHS.map((m, i) => ({ value: String(i + 1), label: m, labelKo: `${i + 1}월` })),
       },
-      { id: "food", ko: "제일 좋아하는 음식", en: "Favourite food", kind: "text", example: "엄마표 김치찌개" },
+      { id: "food", ko: "제일 좋아하는 음식", en: "Favourite food", kind: "text", example: "spicy noodles" },
     ],
   },
   {
     ko: "조금 더",
     en: "A bit more",
-    note: "The middle clue. Little habits are perfect here.",
-    noteKo: "두 번째 힌트예요. 작은 습관이 딱 좋아요.",
+    note: "The middle clue. Hobbies and little habits are perfect here.",
+    noteKo: "두 번째 힌트예요. 취미나 작은 습관이 딱 좋아요.",
     questions: [
+      { id: "hobby", ko: "취미", en: "A hobby you love", kind: "text", example: "drawing, bouldering, baking" },
       { id: "habit", ko: "나만의 이상한 습관", en: "A weird habit of yours", kind: "text", example: "I name my plants" },
       {
-        id: "search",
-        ko: "최근에 검색한 것",
-        en: "The last thing you searched",
+        id: "superpower",
+        ko: "갖고 싶은 초능력",
+        en: "A superpower you'd want",
         kind: "text",
-        example: "how long can a cat hold a grudge",
+        example: "teleporting straight into bed",
       },
-      { id: "snack", ko: "편의점 최애 조합", en: "Go-to 편의점 snack combo", kind: "text", example: "바나나우유 + 삼각김밥" },
     ],
   },
   {
@@ -72,13 +74,13 @@ export const PROFILE_PAGES: ProfilePage[] = [
     note: "The final clue. Keep it fun: only things you don't mind your 조 knowing.",
     noteKo: "마지막 힌트예요. 조원들이 알아도 괜찮은 재밌는 것만!",
     questions: [
-      { id: "nickname", ko: "어릴 때 별명", en: "A childhood nickname", kind: "text", example: "만두 (little dumpling)" },
+      { id: "nickname", ko: "별명", en: "A nickname people call you (or used to)", kind: "text", example: "Bean" },
       {
         id: "secret",
-        ko: "가족만 아는 나의 비밀",
-        en: "Something only your family knows about you",
+        ko: "사람들이 잘 모르는 나의 모습",
+        en: "Something most people don't know about you",
         kind: "text",
-        example: "I still sleep with my baby blanket",
+        example: "I can solve a Rubik's cube",
       },
     ],
   },

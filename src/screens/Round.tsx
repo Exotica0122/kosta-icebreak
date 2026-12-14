@@ -50,7 +50,7 @@ export function Round({ auth }: { auth: Auth }) {
         <span>
           {T("라운드", "Round")} {r.roundIdx + 1} / {r.total}
         </span>
-        <span className="tag" style={{ alignSelf: "center", transform: "rotate(3deg)" }}>
+        <span className="tag" style={{ alignSelf: "center" }}>
           {POINTS[r.clueIdx]}점
         </span>
       </div>
@@ -59,7 +59,7 @@ export function Round({ auth }: { auth: Auth }) {
       </div>
 
       <div className="round-head">
-        <Sticker url={r.imageUrl} alt={r.nameEn} size={150} tilt={-4} />
+        <Sticker url={r.imageUrl} alt={r.nameEn} size={150} tilt={-3} />
         <div className="stack" style={{ gap: 6 }}>
           <h2 style={{ fontSize: 24 }}>{lang === "en" ? r.nameEn : r.name}</h2>
           {lang === "both" && <small style={{ color: "var(--ink)" }}>{r.nameEn}</small>}
@@ -81,7 +81,7 @@ export function Round({ auth }: { auth: Auth }) {
         )}
       </div>
 
-      {isHost ? (
+      {isHost && (
         <div className="card stack">
           <b>
             {r.guessed} / {r.guessers} {T("명 추리 완료", "guessed")}
@@ -90,8 +90,9 @@ export function Round({ auth }: { auth: Auth }) {
             {r.clueIdx < 3 ? L("다음 힌트", "Next clue now") : L("정체 공개", "Unmask now")}
           </button>
         </div>
-      ) : r.isMask ? (
-        <div className="card lemon tilt-l stack">
+      )}
+      {!r.meId ? null : r.isMask ? (
+        <div className="card lemon stack">
           <h3>{L("이건 너야! 쉿", "This is you")}</h3>
           <p>
             {T(`자연스럽게! 틀리는 친구 한 명당 100점이에요. 지금까지 ${r.guessers}명 중 ${r.guessed}명이 골랐어요.`, `Act natural. You score 100 for every friend who guesses wrong. ${r.guessed} of ${r.guessers} have guessed so far.`)}

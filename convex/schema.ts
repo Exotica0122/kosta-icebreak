@@ -29,6 +29,7 @@ export default defineSchema({
     clueIdx: v.optional(v.number()),
     clueEndsAt: v.optional(v.number()),
     step: v.optional(v.number()),
+    hostPlayerId: v.optional(v.id("players")),
   }).index("by_code", ["code"]),
 
   players: defineTable({

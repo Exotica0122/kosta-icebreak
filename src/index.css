@@ -194,7 +194,7 @@ legend.qlabel + * { clear: both; }
   background: #fff; color: var(--ink); font: 16px var(--display); cursor: pointer; touch-action: manipulation;
   white-space: nowrap;
 }
-.chip.on { background: var(--sky); box-shadow: 2px 2px 0 var(--ink); transform: rotate(-2deg); }
+.chip.on { background: var(--sky); box-shadow: 2px 2px 0 var(--ink); }
 .chips.many .chip.wide { grid-column: span 4; }
 
 .pill { display: inline-block; flex: none; padding: 2px 10px; border-radius: 99px; border: 2px solid var(--ink); font: 13px var(--display); }
@@ -208,13 +208,13 @@ legend.qlabel + * { clear: both; }
 .sticker-blank { width: 100%; height: 100%; background: repeating-linear-gradient(45deg, #f1f4f8 0 10px, #fff 10px 20px); }
 
 .round-head { display: flex; gap: 14px; align-items: center; }
-.small-tag { font-size: 13px; transform: rotate(-3deg); }
+.small-tag { font-size: 13px; }
 .timer { height: 12px; border: 2.5px solid var(--ink); border-radius: 9px; background: #fff; overflow: hidden; }
 .timer i { display: block; height: 100%; background: var(--tomato); transition: width 250ms linear; }
 
 .clue { background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; padding: 9px 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 16px; line-height: 1.4; }
 .clue b { font: 16px var(--display); color: #1a6fd1; }
-.clue.new { background: var(--lemon); transform: rotate(-1deg); }
+.clue.new { background: var(--lemon); }
 .clue.new b { color: var(--tomato-ink); }
 .clue.locked { box-shadow: none; border-style: dashed; border-color: #9aa3ad; color: var(--mute); }
 
@@ -224,7 +224,7 @@ legend.qlabel + * { clear: both; }
   color: var(--ink); font: 18px var(--display); cursor: pointer; touch-action: manipulation;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.pick.on { background: var(--sky); box-shadow: 3px 3px 0 var(--ink); transform: rotate(-2deg); }
+.pick.on { background: var(--sky); box-shadow: 3px 3px 0 var(--ink); }
 
 .review.dim { opacity: 0.55; }
 .clues-mini { margin: 0; padding-left: 20px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
@@ -235,7 +235,7 @@ legend.qlabel + * { clear: both; }
 .namecard {
   position: absolute; right: 4%; top: 36px; width: 160px; height: 150px; display: grid; place-items: center;
   background: #fff; border: 3px solid var(--ink); border-radius: 26px; box-shadow: 5px 5px 0 var(--ink);
-  font: 34px var(--display); text-align: center; padding: 8px; transform: rotate(6deg); overflow-wrap: anywhere;
+  font: 34px var(--display); text-align: center; padding: 8px; transform: rotate(3deg); overflow-wrap: anywhere;
 }
 .banner { border: 2.5px solid var(--ink); border-radius: 16px; padding: 10px 14px; font: 20px var(--display); text-align: center; background: #fff; box-shadow: var(--pop); }
 .banner.lemon { background: var(--lemon); }
@@ -246,7 +246,7 @@ legend.qlabel + * { clear: both; }
 
 .ranking { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ranking li { display: flex; align-items: center; gap: 12px; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 8px 14px; font: 19px var(--display); }
-.ranking li.first { background: var(--lemon); box-shadow: var(--pop); transform: rotate(-1deg); font-size: 22px; }
+.ranking li.first { background: var(--lemon); box-shadow: var(--pop); font-size: 22px; }
 .ranking li.me { outline: 3px solid #1a6fd1; outline-offset: 2px; }
 .ranking .rank { width: 26px; text-align: center; }
 .ranking .who { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
