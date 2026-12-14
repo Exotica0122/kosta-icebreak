@@ -275,3 +275,14 @@ legend.qlabel + * { clear: both; }
   .sticker-in, .wobble, .peel, .stamp, .pop { animation: none; }
   .btn, .timer i { transition: none; }
 }
+
+.lang { display: inline-flex; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; background: #fff; flex: none; }
+.lang button { min-height: 36px; padding: 0 12px; border: 0; background: none; font: 14px var(--display); color: var(--ink); cursor: pointer; }
+.lang button + button { border-left: 2px solid var(--ink); }
+.lang button.on { background: var(--sky); }
+.netbar {
+  position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 10;
+  max-width: 456px; margin: 0 auto; padding: 10px 14px; text-align: center;
+  background: var(--tomato); color: #fff; font: 16px var(--display);
+  border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: var(--pop);
+}

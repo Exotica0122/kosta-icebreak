@@ -4,17 +4,18 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { Loading, Pill, Sticker } from "../components/bits";
 import { errorMessage } from "../lib/session";
+import { L, T } from "../lib/lang";
 
 type Item = NonNullable<ReturnType<typeof useQuery<typeof api.characters.review>>>[number];
 
-const STATUS: Record<string, { tone: "ok" | "wait" | "bad" | "plain"; label: string }> = {
-  ANSWERING: { tone: "plain", label: "답하는 중 · Answering" },
-  WRITING: { tone: "wait", label: "이야기 쓰는 중 · Writing" },
-  DRAWING: { tone: "wait", label: "그리는 중 · Drawing" },
-  READY: { tone: "wait", label: "검토 필요 · Review" },
-  APPROVED: { tone: "ok", label: "승인 · Approved" },
-  HIDDEN: { tone: "plain", label: "숨김 · Hidden" },
-  FAILED: { tone: "bad", label: "실패 · Failed" },
+const STATUS: Record<string, { tone: "ok" | "wait" | "bad" | "plain"; ko: string; en: string }> = {
+  ANSWERING: { tone: "plain", ko: "답하는 중", en: "Answering" },
+  WRITING: { tone: "wait", ko: "이야기 쓰는 중", en: "Writing" },
+  DRAWING: { tone: "wait", ko: "그리는 중", en: "Drawing" },
+  READY: { tone: "wait", ko: "검토 필요", en: "Review" },
+  APPROVED: { tone: "ok", ko: "승인", en: "Approved" },
+  HIDDEN: { tone: "plain", ko: "숨김", en: "Hidden" },
+  FAILED: { tone: "bad", ko: "실패", en: "Failed" },
 };
 
 export function HostReview({ code, hostKey }: { code: string; hostKey: string }) {
@@ -29,7 +30,11 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
   const pending = items.filter((i) => i.character && !["APPROVED", "HIDDEN"].includes(i.character.status)).length;
   const testMode = items.some((i) => i.character?.testMode);
   const blocker =
-    pending > 0 ? `${pending} mask${pending > 1 ? "s" : ""} still need a decision` : approved < 3 ? "Approve at least 3 masks to start" : null;
+    pending > 0
+      ? T(`가면 ${pending}개를 아직 결정해야 해요`, `${pending} mask${pending > 1 ? "s" : ""} still need a decision`)
+      : approved < 3
+        ? T("가면을 3개 이상 승인해야 시작할 수 있어요", "Approve at least 3 masks to start")
+        : null;
 
   async function onStart() {
     setBusy(true);
@@ -45,14 +50,14 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
   return (
     <>
       <div className="topbar">
-        <span>조장 · Review</span>
+        <span>{L("조장", "Review")}</span>
         <span className="tag" style={{ alignSelf: "center" }}>
-          {submitted} / {items.length} done
+          {submitted} / {items.length} {T("완료", "done")}
         </span>
       </div>
-      <h2>가면 검토 · Check the masks</h2>
-      <p className="mute">Nobody sees a mask until you approve it. Redo anything that feels off or too obvious, or hide it to leave that person out.</p>
-      {testMode && <p className="notice">Test mode: placeholder writing and art. Real AI turns on once the API keys are set.</p>}
+      <h2>{L("가면 검토", "Check the masks")}</h2>
+      <p className="mute">{T("승인하기 전엔 아무도 가면을 못 봐요. 이상하거나 너무 뻔하면 다시 만들고, 빼고 싶으면 숨기세요.", "Nobody sees a mask until you approve it. Redo anything that feels off or too obvious, or hide it to leave that person out.")}</p>
+      {testMode && <p className="notice">{T("테스트 모드: 임시 글과 그림이에요. API 키를 넣으면 진짜 AI가 켜져요.", "Test mode: placeholder writing and art. Real AI turns on once the API keys are set.")}</p>}
 
       <div className="stack">
         {items.map((item) => (
@@ -64,10 +69,10 @@ export function HostReview({ code, hostKey }: { code: string; hostKey: string })
       <div className="sticky-foot stack">
         {error && <p className="error">{error}</p>}
         {submitted < items.length && !blocker && (
-          <p className="mute center-text">{items.length - submitted} still answering. They'll play without a mask if you start now.</p>
+          <p className="mute center-text">{T(`${items.length - submitted}명이 아직 답하는 중이에요. 지금 시작하면 가면 없이 참여해요.`, `${items.length - submitted} still answering. They'll play without a mask if you start now.`)}</p>
         )}
         <button className="btn" onClick={onStart} disabled={!!blocker || busy}>
-          {blocker ?? `게임 시작 · Start (${approved} masks)`}
+          {blocker ?? L(`게임 시작 (${approved}개)`, `Start (${approved} masks)`)}
         </button>
       </div>
     </>
@@ -95,7 +100,7 @@ function ReviewCard({ code, hostKey, item }: { code: string; hostKey: string; it
     <article className={`card stack review ${c?.status === "HIDDEN" ? "dim" : ""}`}>
       <div className="row">
         <b style={{ flex: 1, fontFamily: "var(--display)", fontSize: 19 }}>{item.nickname}</b>
-        <Pill tone={status.tone}>{status.label}</Pill>
+        <Pill tone={status.tone}>{L(status.ko, status.en)}</Pill>
       </div>
       {c && (c.status === "READY" || c.status === "APPROVED" || c.status === "HIDDEN") && (
         <>
@@ -111,7 +116,7 @@ function ReviewCard({ code, hostKey, item }: { code: string; hostKey: string; it
               <li key={i}>{clue}</li>
             ))}
           </ol>
-          <small>Ask after: {c.askQuestion}</small>
+          <small>{T("공개 후 질문", "Ask after")}: {c.askQuestion}</small>
         </>
       )}
       {c?.status === "FAILED" && <p className="error">{c.error}</p>}
@@ -120,22 +125,22 @@ function ReviewCard({ code, hostKey, item }: { code: string; hostKey: string; it
         <div className="row wrap">
           {c.status !== "APPROVED" && (c.status === "READY" || c.status === "HIDDEN") && (
             <button className="btn small" onClick={() => run(() => setStatus({ code, hostKey, characterId: id, status: "APPROVED" }))}>
-              승인 · Approve
+              {L("승인", "Approve")}
             </button>
           )}
           {c.status === "APPROVED" && (
             <button className="btn small secondary" onClick={() => run(() => setStatus({ code, hostKey, characterId: id, status: "READY" }))}>
-              취소 · Undo
+              {L("취소", "Undo")}
             </button>
           )}
           {c.status !== "WRITING" && c.status !== "DRAWING" && (
             <button className="btn small secondary" onClick={() => run(() => regenerate({ code, hostKey, characterId: id }))}>
-              다시 · Redo
+              {L("다시", "Redo")}
             </button>
           )}
           {c.status !== "HIDDEN" && c.status !== "WRITING" && c.status !== "DRAWING" && (
             <button className="btn small secondary" onClick={() => run(() => setStatus({ code, hostKey, characterId: id, status: "HIDDEN" }))}>
-              숨기기 · Hide
+              {L("숨기기", "Hide")}
             </button>
           )}
         </div>

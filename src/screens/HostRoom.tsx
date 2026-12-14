@@ -11,6 +11,8 @@ import { HostReview } from "./HostReview";
 import { Round } from "./Round";
 import { Unmask } from "./Unmask";
 import { Final } from "./Final";
+import { L, T } from "../lib/lang";
+import { LangToggle } from "../components/chrome";
 
 export function HostRoom({ code }: { code: string }) {
   const hostKey = getHostKey(code) ?? "";
@@ -20,10 +22,10 @@ export function HostRoom({ code }: { code: string }) {
   if (!isHost || !room) {
     return (
       <div className="stack">
-        <h2>이 방의 조장이 아니에요</h2>
-        <p>This phone isn't the host of room {code}. Only the phone that created the room can run it.</p>
-        <button className="btn" onClick={() => navigate(`?room=${code}`)}>Join as a player</button>
-        <button className="btn secondary" onClick={() => navigate("")}>Home</button>
+        <h2>{T("이 방의 조장이 아니에요", "Not the host of this room", "이 방의 조장이 아니에요")}</h2>
+        <p>{T(`이 폰은 ${code} 방의 조장이 아니에요. 방을 만든 폰만 진행할 수 있어요.`, `This phone isn't the host of room ${code}. Only the phone that created the room can run it.`)}</p>
+        <button className="btn" onClick={() => navigate(`?room=${code}`)}>{T("플레이어로 들어가기", "Join as a player")}</button>
+        <button className="btn secondary" onClick={() => navigate("")}>{T("처음으로", "Home")}</button>
       </div>
     );
   }
@@ -54,7 +56,7 @@ function HostLobby({ code, hostKey }: { code: string; hostKey: string }) {
     try {
       await kick({ code, hostKey, playerId });
     } catch (e) {
-      setError(`Couldn't remove ${nickname}: ${errorMessage(e)}`);
+      setError(`${T(`${nickname} 내보내기 실패`, `Couldn't remove ${nickname}`)}: ${errorMessage(e)}`);
     }
   }
 
@@ -63,29 +65,29 @@ function HostLobby({ code, hostKey }: { code: string; hostKey: string }) {
   return (
     <>
       <div className="topbar">
-        <span>조장 · Host</span>
-        <span className="tag" style={{ alignSelf: "center" }}>{count} / 12</span>
+        <span>{L("조장", "Host")}</span>
+        <LangToggle />
       </div>
 
       <div className="card lemon stack tilt-l" style={{ alignItems: "center" }}>
-        <small style={{ color: "var(--ink)" }}>Scan to join · QR 찍고 들어와!</small>
+        <small style={{ color: "var(--ink)" }}>{T("QR 찍고 들어와!", "Scan to join", "Scan to join · QR 찍고 들어와!")}</small>
         {qr ? <img className="qr" src={qr} alt={`QR code for ${url}`} /> : <div className="qr" style={{ aspectRatio: "1" }} />}
         <div className="roomcode" aria-label={`Room code ${code.split("").join(" ")}`}>{code}</div>
         <small style={{ color: "var(--ink)", wordBreak: "break-all", textAlign: "center" }}>{url}</small>
       </div>
 
-      <h3>들어온 친구들 · Players</h3>
-      {players === undefined ? <p className="mute">Loading…</p> : <PlayerList players={players} onKick={onKick} />}
+      <h3>{L("들어온 친구들", "Players")} · {count} / 12</h3>
+      {players === undefined ? <Loading /> : <PlayerList players={players} onKick={onKick} />}
       {error && <p className="error">{error}</p>}
 
       <div className="spacer" />
-      <p className="mute center-text">Everyone in? Start the TMI form on every phone.</p>
+      <p className="mute center-text">{T("다 들어왔어요? 모두의 폰에서 TMI 질문을 시작해요.", "Everyone in? Start the TMI form on every phone.")}</p>
       <button
         className="btn"
         disabled={count < 3}
         onClick={() => startProfiles({ code, hostKey }).catch((e) => setError(errorMessage(e)))}
       >
-        {count < 3 ? `Need ${3 - count} more to start` : "TMI 시작 · Start profiles"}
+        {count < 3 ? T(`${3 - count}명 더 필요해요`, `Need ${3 - count} more to start`) : L("TMI 시작", "Start profiles")}
       </button>
     </>
   );

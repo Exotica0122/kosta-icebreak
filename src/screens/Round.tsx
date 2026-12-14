@@ -5,6 +5,7 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { Loading, Sticker } from "../components/bits";
 import { useNow, type Auth } from "../lib/hooks";
 import { errorMessage } from "../lib/session";
+import { L, T, useLang } from "../lib/lang";
 
 const POINTS = [0, 300, 200, 100];
 const CLUE_MS = 35_000;
@@ -16,6 +17,7 @@ export function Round({ auth }: { auth: Auth }) {
   const [pending, setPending] = useState<Id<"players"> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const now = useNow(!!r?.clueEndsAt);
+  const lang = useLang();
   if (!r) return <Loading />;
 
   const isHost = !!auth.hostKey;
@@ -40,22 +42,22 @@ export function Round({ auth }: { auth: Auth }) {
     <>
       <div className="topbar">
         <span>
-          Round {r.roundIdx + 1} / {r.total}
+          {T("라운드", "Round")} {r.roundIdx + 1} / {r.total}
         </span>
         <span className="tag" style={{ alignSelf: "center", transform: "rotate(3deg)" }}>
           {POINTS[r.clueIdx]}점
         </span>
       </div>
-      <div className="timer" role="progressbar" aria-label="Time left for this clue" aria-valuemin={0} aria-valuemax={35} aria-valuenow={Math.ceil(left / 1000)}>
+      <div className="timer" role="progressbar" aria-label={T("이번 힌트 남은 시간", "Time left for this clue")} aria-valuemin={0} aria-valuemax={35} aria-valuenow={Math.ceil(left / 1000)}>
         <i style={{ width: `${(left / CLUE_MS) * 100}%` }} />
       </div>
 
       <div className="round-head">
         <Sticker url={r.imageUrl} alt={r.nameEn} size={150} tilt={-4} />
         <div className="stack" style={{ gap: 6 }}>
-          <h2 style={{ fontSize: 24 }}>{r.name}</h2>
-          <small style={{ color: "var(--ink)" }}>{r.nameEn}</small>
-          <span className="tag small-tag">누구게? · Who am I?</span>
+          <h2 style={{ fontSize: 24 }}>{lang === "en" ? r.nameEn : r.name}</h2>
+          {lang === "both" && <small style={{ color: "var(--ink)" }}>{r.nameEn}</small>}
+          <span className="tag small-tag">{L("누구게?", "Who am I?")}</span>
         </div>
       </div>
 
@@ -63,11 +65,11 @@ export function Round({ auth }: { auth: Auth }) {
         {[0, 1, 2].map((i) =>
           i < r.clues.length ? (
             <div key={`${r.roundIdx}-${i}`} className={`clue ${i === r.clues.length - 1 ? "new" : ""}`}>
-              <b>힌트 {i + 1}{i === r.clues.length - 1 && r.clues.length > 1 ? " · NEW" : ""}</b> {r.clues[i]}
+              <b>{T("힌트", "Clue", "힌트")} {i + 1}{i === r.clues.length - 1 && r.clues.length > 1 ? " · NEW" : ""}</b> {r.clues[i]}
             </div>
           ) : (
             <div key={i} className="clue locked">
-              힌트 {i + 1} · {i === r.clues.length ? `opens in 0:${String(Math.ceil(left / 1000)).padStart(2, "0")}` : "locked"}
+              {T("힌트", "Clue", "힌트")} {i + 1} · {i === r.clues.length ? `${T("열리기까지", "opens in")} 0:${String(Math.ceil(left / 1000)).padStart(2, "0")}` : T("잠김", "locked")}
             </div>
           ),
         )}
@@ -76,22 +78,22 @@ export function Round({ auth }: { auth: Auth }) {
       {isHost ? (
         <div className="card stack">
           <b>
-            {r.guessed} / {r.guessers} guessed
+            {r.guessed} / {r.guessers} {T("명 추리 완료", "guessed")}
           </b>
           <button className="btn lemon" onClick={() => nextClue({ code: auth.code, hostKey: auth.hostKey!, step: r.step })}>
-            {r.clueIdx < 3 ? `다음 힌트 · Next clue now` : "정체 공개 · Unmask now"}
+            {r.clueIdx < 3 ? L("다음 힌트", "Next clue now") : L("정체 공개", "Unmask now")}
           </button>
         </div>
       ) : r.isMask ? (
         <div className="card lemon tilt-l stack">
-          <h3>이건 너야! 쉿 · This is you</h3>
+          <h3>{L("이건 너야! 쉿", "This is you")}</h3>
           <p>
-            Act natural. You score 100 for every friend who guesses wrong. {r.guessed} of {r.guessers} have guessed so far.
+            {T(`자연스럽게! 틀리는 친구 한 명당 100점이에요. 지금까지 ${r.guessers}명 중 ${r.guessed}명이 골랐어요.`, `Act natural. You score 100 for every friend who guesses wrong. ${r.guessed} of ${r.guessers} have guessed so far.`)}
           </p>
         </div>
       ) : (
         <>
-          <h3>가면 속 친구는? · Who's behind the mask?</h3>
+          <h3>{L("가면 속 친구는?", "Who's behind the mask?")}</h3>
           <div className="picks">
             {others.map((p) => (
                 <button
@@ -108,8 +110,11 @@ export function Round({ auth }: { auth: Auth }) {
           {error && <p className="error">{error}</p>}
           <p className="mute center-text">
             {target && r.myGuess
-              ? `${target.nickname}, locked in at clue ${r.myGuess.atClue} for ${POINTS[r.myGuess.atClue]} if right. Changing now scores ${POINTS[r.clueIdx]}.`
-              : `Guess early for more points: ${POINTS[r.clueIdx]} right now.`}
+              ? T(
+                  `${target.nickname}! 힌트 ${r.myGuess.atClue}에서 골랐어요: 맞으면 ${POINTS[r.myGuess.atClue]}점. 지금 바꾸면 ${POINTS[r.clueIdx]}점.`,
+                  `${target.nickname}, locked in at clue ${r.myGuess.atClue} for ${POINTS[r.myGuess.atClue]} if right. Changing now scores ${POINTS[r.clueIdx]}.`,
+                )
+              : T(`빨리 맞힐수록 점수가 높아요: 지금은 ${POINTS[r.clueIdx]}점!`, `Guess early for more points: ${POINTS[r.clueIdx]} right now.`)}
           </p>
         </>
       )}

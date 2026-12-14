@@ -4,6 +4,8 @@ import { api } from "../../convex/_generated/api";
 import { navigate } from "../lib/route";
 import { errorMessage, setHostKey } from "../lib/session";
 import { MaskFox } from "../components/MaskFox";
+import { L, T } from "../lib/lang";
+import { LangToggle } from "../components/chrome";
 
 export function Home() {
   const createRoom = useMutation(api.rooms.create);
@@ -32,7 +34,11 @@ export function Home() {
 
   return (
     <>
-      <span className="tag">Youth KOSTA · 조 icebreaker</span>
+      <div className="row">
+        <span className="tag">Youth KOSTA · 조 icebreaker</span>
+        <div className="spacer" />
+        <LangToggle />
+      </div>
       <div className="row" style={{ alignItems: "flex-end" }}>
         <h1 style={{ flex: 1 }}>
           TMI
@@ -43,11 +49,11 @@ export function Home() {
           <MaskFox size={110} />
         </div>
       </div>
-      <p>Everyone becomes a masked character made from their own TMI. Guess who's behind each mask! · 가면 뒤의 친구를 맞혀봐!</p>
+      <p>{T("모두가 자기 TMI로 만든 가면 캐릭터가 돼요. 가면 뒤의 친구를 맞혀봐!", "Everyone becomes a masked character made from their own TMI. Guess who's behind each mask!", "Everyone becomes a masked character made from their own TMI. Guess who's behind each mask! · 가면 뒤의 친구를 맞혀봐!")}</p>
 
       <form className="card stack tilt-l" onSubmit={join}>
         <label>
-          방 코드 · Room code
+          {L("방 코드", "Room code")}
           <input
             className="code"
             value={code}
@@ -60,15 +66,15 @@ export function Home() {
           />
         </label>
         <button className="btn" type="submit" disabled={code.trim().length !== 4}>
-          참여하기 · Join
+          {L("참여하기", "Join")}
         </button>
       </form>
 
       <div className="spacer" />
       <div className="stack">
-        <small>조장이세요? Leaders make the room on their own phone.</small>
+        <small>{T("조장이세요? 조장 폰으로 방을 만들어 주세요.", "Small-group leader? Make the room on your own phone.", "조장이세요? Leaders make the room on their own phone.")}</small>
         <button className="btn secondary" onClick={host} disabled={busy}>
-          {busy ? "만드는 중…" : "방 만들기 · Create room"}
+          {busy ? T("만드는 중…", "Creating…") : L("방 만들기", "Create room")}
         </button>
         {error && <p className="error">{error}</p>}
       </div>

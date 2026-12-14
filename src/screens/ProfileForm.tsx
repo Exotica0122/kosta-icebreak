@@ -5,6 +5,7 @@ import { MAX_ANSWER, PROFILE_PAGES, type Question } from "../../convex/questions
 import { Loading } from "../components/bits";
 import { useNow } from "../lib/hooks";
 import { errorMessage } from "../lib/session";
+import { L, T, useLang } from "../lib/lang";
 
 const PROFILE_MS = 3 * 60 * 1000;
 
@@ -63,7 +64,7 @@ function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken
         </span>
         {left !== null && (
           <span className="tag" style={{ alignSelf: "center" }}>
-            {left > 0 ? `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}` : "천천히 · No rush"}
+            {left > 0 ? `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, "0")}` : L("천천히", "No rush")}
           </span>
         )}
       </div>
@@ -74,25 +75,25 @@ function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken
       </div>
       <div>
         <h2>
-          {page.ko} · {page.en}
+          {L(page.ko, page.en)}
         </h2>
-        <p className="mute">{page.note}</p>
+        <p className="mute">{T(page.noteKo, page.note)}</p>
       </div>
 
       {page.questions.map((q) => (
         <Field key={q.id} q={q} value={answers[q.id] ?? ""} onChange={(v) => set(q.id, v)} />
       ))}
 
-      <p className="mute">Don't use anyone's name, and nothing about how you look. · 다른 사람 이름이나 외모 얘기는 빼주세요.</p>
+      <p className="mute">{T("다른 사람 이름이나 외모 얘기는 빼주세요.", "Don't use anyone's name, and nothing about how you look.", "Don't use anyone's name, and nothing about how you look. · 다른 사람 이름이나 외모 얘기는 빼주세요.")}</p>
       {error && <p className="error">{error}</p>}
       <div className="row">
         {pageIdx > 0 && (
           <button className="btn secondary" style={{ flex: 1 }} onClick={() => setPageIdx(pageIdx - 1)} disabled={busy}>
-            이전 · Back
+            {L("이전", "Back")}
           </button>
         )}
         <button className="btn" style={{ flex: 2 }} onClick={next} disabled={!pageDone || busy}>
-          {last ? (busy ? "보내는 중…" : "가면 만들기 · Make my mask") : "다음 · Next"}
+          {last ? (busy ? T("보내는 중…", "Sending…") : L("가면 만들기", "Make my mask")) : L("다음", "Next")}
         </button>
       </div>
     </>
@@ -104,7 +105,7 @@ function Field({ q, value, onChange }: { q: Question; value: string; onChange: (
     return (
       <fieldset className="card stack">
         <legend className="qlabel">
-          {q.ko} <small>· {q.en}</small>
+          <QLabel q={q} />
         </legend>
         <div className={`chips ${q.options!.length > 6 ? "many" : ""}`}>
           {q.options!.map((o) => (
@@ -115,7 +116,7 @@ function Field({ q, value, onChange }: { q: Question; value: string; onChange: (
               aria-pressed={value === o.value}
               onClick={() => onChange(o.value)}
             >
-              {o.label}
+              {o.labelKo ? L(o.labelKo, o.label) : o.label}
             </button>
           ))}
         </div>
@@ -125,9 +126,20 @@ function Field({ q, value, onChange }: { q: Question; value: string; onChange: (
   return (
     <label className="card stack">
       <span className="qlabel">
-        {q.ko} <small>· {q.en}</small>
+        <QLabel q={q} />
       </span>
-      <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={MAX_ANSWER} placeholder={`e.g. ${q.example}`} enterKeyHint="next" />
+      <input value={value} onChange={(e) => onChange(e.target.value)} maxLength={MAX_ANSWER} placeholder={`${T("예:", "e.g.")} ${q.example}`} enterKeyHint="next" />
     </label>
+  );
+}
+
+function QLabel({ q }: { q: Question }) {
+  const lang = useLang();
+  if (lang === "ko") return <>{q.ko}</>;
+  if (lang === "en") return <>{q.en}</>;
+  return (
+    <>
+      {q.ko} <small>· {q.en}</small>
+    </>
   );
 }

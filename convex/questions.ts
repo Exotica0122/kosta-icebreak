@@ -3,11 +3,11 @@ export type Question = {
   ko: string;
   en: string;
   kind: "choice" | "text";
-  options?: { value: string; label: string }[];
+  options?: { value: string; label: string; labelKo?: string }[];
   example?: string;
 };
 
-export type ProfilePage = { ko: string; en: string; note: string; questions: Question[] };
+export type ProfilePage = { ko: string; en: string; note: string; noteKo: string; questions: Question[] };
 
 const MBTI = [
   "ISTJ", "ISFJ", "INFJ", "INTJ", "ISTP", "ISFP", "INFP", "INTP",
@@ -19,13 +19,14 @@ export const PROFILE_PAGES: ProfilePage[] = [
     ko: "가볍게",
     en: "Warm-up",
     note: "Easy ones first. These become the vaguest clue.",
+    noteKo: "쉬운 것부터! 제일 애매한 힌트가 돼요.",
     questions: [
       {
         id: "mbti",
         ko: "MBTI",
         en: "Your MBTI",
         kind: "choice",
-        options: [...MBTI.map((m) => ({ value: m, label: m })), { value: "?", label: "몰라요 · Not sure" }],
+        options: [...MBTI.map((m) => ({ value: m, label: m })), { value: "?", label: "Not sure", labelKo: "몰라요" }],
       },
       {
         id: "chrono",
@@ -33,9 +34,9 @@ export const PROFILE_PAGES: ProfilePage[] = [
         en: "Morning person or night owl?",
         kind: "choice",
         options: [
-          { value: "morning", label: "아침형 · Morning" },
-          { value: "night", label: "저녁형 · Night owl" },
-          { value: "sleepy", label: "항상 졸림 · Always sleepy" },
+          { value: "morning", label: "Morning", labelKo: "아침형" },
+          { value: "night", label: "Night owl", labelKo: "저녁형" },
+          { value: "sleepy", label: "Always sleepy", labelKo: "항상 졸림" },
         ],
       },
       {
@@ -52,6 +53,7 @@ export const PROFILE_PAGES: ProfilePage[] = [
     ko: "조금 더",
     en: "A bit more",
     note: "The middle clue. Little habits are perfect here.",
+    noteKo: "두 번째 힌트예요. 작은 습관이 딱 좋아요.",
     questions: [
       { id: "habit", ko: "나만의 이상한 습관", en: "A weird habit of yours", kind: "text", example: "I name my plants" },
       {
@@ -68,6 +70,7 @@ export const PROFILE_PAGES: ProfilePage[] = [
     ko: "찐 TMI",
     en: "Real TMI",
     note: "The final clue. Keep it fun: only things you don't mind your 조 knowing.",
+    noteKo: "마지막 힌트예요. 조원들이 알아도 괜찮은 재밌는 것만!",
     questions: [
       { id: "nickname", ko: "어릴 때 별명", en: "A childhood nickname", kind: "text", example: "만두 (little dumpling)" },
       {

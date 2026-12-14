@@ -5,6 +5,7 @@ import { Loading, Sticker } from "../components/bits";
 import { type Auth } from "../lib/hooks";
 import { navigate } from "../lib/route";
 import { errorMessage } from "../lib/session";
+import { L, T } from "../lib/lang";
 
 export function Final({ auth }: { auth: Auth }) {
   const f = useQuery(api.game.final, auth);
@@ -34,7 +35,7 @@ export function Final({ auth }: { auth: Auth }) {
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
-      setSaveMsg("Couldn't save automatically. Press and hold the sticker to save it.");
+      setSaveMsg(T("자동 저장이 안 됐어요. 스티커를 꾹 눌러서 저장하세요.", "Couldn't save automatically. Press and hold the sticker to save it."));
     }
   }
 
@@ -51,10 +52,10 @@ export function Final({ auth }: { auth: Auth }) {
   return (
     <>
       <div className="topbar">
-        <span>최종 결과 · Final</span>
-        <span className="tag" style={{ alignSelf: "center" }}>{f.ranking.length}명</span>
+        <span>{L("최종 결과", "Final")}</span>
+        <span className="tag" style={{ alignSelf: "center" }}>{f.ranking.length}{T("명", " players", "명")}</span>
       </div>
-      <h1>순위 · Leaderboard</h1>
+      <h1>{L("순위", "Leaderboard")}</h1>
 
       <ol className="ranking">
         {f.ranking.map((p, i) => (
@@ -68,18 +69,18 @@ export function Final({ auth }: { auth: Auth }) {
 
       <div className="awards">
         <div className="card lemon tilt-l">
-          <small style={{ color: "var(--ink)" }}>최고의 연기자 · Best fooler</small>
-          <h3>{f.bestFooler ? f.bestFooler.nickname : "Nobody!"}</h3>
-          <small style={{ color: "var(--ink)" }}>{f.bestFooler ? `fooled ${f.bestFooler.fooled} in one round` : "Everyone was too easy to guess"}</small>
+          <small style={{ color: "var(--ink)" }}>{L("최고의 연기자", "Best fooler")}</small>
+          <h3>{f.bestFooler ? f.bestFooler.nickname : T("없음!", "Nobody!")}</h3>
+          <small style={{ color: "var(--ink)" }}>{f.bestFooler ? T(`한 라운드에 ${f.bestFooler.fooled}명 속임`, `fooled ${f.bestFooler.fooled} in one round`) : T("다들 너무 쉽게 들켰어요", "Everyone was too easy to guess")}</small>
         </div>
         <div className="card sky tilt-r">
-          <small style={{ color: "var(--ink)" }}>매의 눈 · Sharpest eye</small>
-          <h3>{f.sharpestEye ? f.sharpestEye.nickname : "Nobody!"}</h3>
-          <small style={{ color: "var(--ink)" }}>{f.sharpestEye ? `${f.sharpestEye.count} right on clue 1` : "No first-clue guesses"}</small>
+          <small style={{ color: "var(--ink)" }}>{L("매의 눈", "Sharpest eye")}</small>
+          <h3>{f.sharpestEye ? f.sharpestEye.nickname : T("없음!", "Nobody!")}</h3>
+          <small style={{ color: "var(--ink)" }}>{f.sharpestEye ? T(`첫 힌트에서 ${f.sharpestEye.count}번 맞힘`, `${f.sharpestEye.count} right on clue 1`) : T("첫 힌트에서 맞힌 사람 없음", "No first-clue guesses")}</small>
         </div>
       </div>
 
-      <h2 className="sheet-title">우리 조 스티커 · Our sticker sheet</h2>
+      <h2 className="sheet-title">{L("우리 조 스티커", "Our sticker sheet")}</h2>
       <div className="sheet">
         {f.stickers.map((s, i) => (
           <figure key={i} className={s.isMe ? "me" : ""}>
@@ -95,7 +96,7 @@ export function Final({ auth }: { auth: Auth }) {
       {mine && (
         <div className="stack">
           <button className="btn lemon" onClick={save}>
-            내 스티커 저장 · Save my sticker
+            {L("내 스티커 저장", "Save my sticker")}
           </button>
           {saveMsg && <p className="mute">{saveMsg}</p>}
         </div>
@@ -103,21 +104,21 @@ export function Final({ auth }: { auth: Auth }) {
 
       {auth.hostKey && (
         <div className="card stack" style={{ marginTop: 8 }}>
-          <b>끝나면 데이터 삭제 · Delete when you're done</b>
-          <p className="mute">Removes every answer, character and picture from this room. Let everyone save their sticker first.</p>
+          <b>{L("끝나면 데이터 삭제", "Delete when you're done")}</b>
+          <p className="mute">{T("이 방의 답변, 캐릭터, 그림이 모두 지워져요. 먼저 모두 스티커를 저장하게 해 주세요.", "Removes every answer, character and picture from this room. Let everyone save their sticker first.")}</p>
           {error && <p className="error">{error}</p>}
           {confirming ? (
             <div className="row">
               <button className="btn small secondary" onClick={() => setConfirming(false)}>
-                취소 · Cancel
+                {L("취소", "Cancel")}
               </button>
               <button className="btn small" onClick={wipe}>
-                정말 삭제 · Delete everything
+                {L("정말 삭제", "Delete everything")}
               </button>
             </div>
           ) : (
             <button className="btn secondary" onClick={() => setConfirming(true)}>
-              방 삭제 · Delete room
+              {L("방 삭제", "Delete room")}
             </button>
           )}
         </div>
