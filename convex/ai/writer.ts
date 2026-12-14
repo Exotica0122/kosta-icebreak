@@ -2,17 +2,19 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { QUESTIONS } from "../questions";
 
+const text = (max: number) => z.string().trim().min(1).max(max * 2).transform((s) => s.slice(0, max));
+
 export const Story = z.object({
-  characterName: z.string().min(1).max(24),
-  characterNameEn: z.string().min(1).max(40),
-  clue1: z.string().min(1).max(140),
-  clue2: z.string().min(1).max(140),
-  clue3: z.string().min(1).max(140),
-  askQuestion: z.string().min(1).max(140),
-  imagePrompt: z.string().min(1).max(400),
+  characterName: text(30),
+  characterNameEn: text(50),
+  clue1: text(220),
+  clue2: text(220),
+  clue3: text(220),
+  askQuestion: text(200),
+  imagePrompt: text(600),
   safety: z.enum(["ok", "rewrote"]),
 });
-export type Story = z.infer<typeof Story>;
+export type Story = z.output<typeof Story>;
 
 const SCHEMA = {
   type: "object",
@@ -37,6 +39,7 @@ Turn one player's answers into a cute fantasy RPG character whose personality co
 Clues
 - Write each clue in the character's voice ("I…"), one or two short sentences, at most 120 characters. Mostly English; a Korean word is fine where it is natural (편의점, 별명, 라면).
 - clue1 is vague: built from MBTI vibe, morning/night, birth season and favourite food. Almost anyone could fit it.
+- Seasons are New Zealand's (southern hemisphere): Dec–Feb summer, Mar–May autumn, Jun–Aug winter, Sep–Nov spring.
 - clue2 is warmer: a habit, a recent search or a 편의점 combo, hinted at playfully rather than quoted.
 - clue3 is specific: the childhood nickname or family-only fact, told kindly. A friend should be able to get it.
 - Each clue must add something new. Never repeat a detail across clues.
@@ -61,7 +64,7 @@ export async function writeStory(apiKey: string, answers: Record<string, string>
   for (let tryNo = 0; tryNo < 2; tryNo++) {
     const response = await client.beta.messages.create({
       model: "claude-opus-5-5",
-      max_tokens: 4000,
+      max_tokens: 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
@@ -77,9 +80,19 @@ export async function writeStory(apiKey: string, answers: Record<string, string>
     if (response.stop_reason === "refusal") {
       throw new Error("Claude declined these answers. Ask the player to change one, then regenerate.");
     }
-    const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-    const parsed = Story.safeParse(JSON.parse(text));
-    if (!parsed.success) throw new Error("Claude returned an unexpected format.");
+    if (response.stop_reason === "max_tokens") throw new Error("Claude ran out of room writing this mask. Regenerate.");
+    const raw = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+    let json: unknown;
+    try {
+      json = JSON.parse(raw);
+    } catch {
+      throw new Error("Claude's reply wasn't valid JSON. Regenerate.");
+    }
+    const parsed = Story.safeParse(json);
+    if (!parsed.success) {
+      const where = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
+      throw new Error(`Claude's reply was missing or had a bad ${where}. Regenerate.`);
+    }
 
     const leaked = findNames(parsed.data, avoidNames);
     if (leaked.length === 0) return parsed.data;

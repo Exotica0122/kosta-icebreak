@@ -13,6 +13,24 @@ function fromBase64(b64: string): Uint8Array {
   return out;
 }
 
+async function providerError(name: string, res: Response): Promise<string> {
+  const body = await res.text();
+  let detail = body.slice(0, 160);
+  try {
+    const j = JSON.parse(body) as { error?: { message?: string; code?: string; type?: string } };
+    detail = j.error?.message ?? detail;
+    if (j.error?.type === "insufficient_quota" || j.error?.code === "insufficient_quota") {
+      return `${name} account has no credit left. Add credit in its billing settings, then Redo.`;
+    }
+  } catch {
+    // not JSON
+  }
+  if (res.status === 429) return `${name} is busy (rate limit). Wait a moment, then Redo.`;
+  if (res.status === 401) return `${name} rejected the API key. Check it in Convex env.`;
+  if (res.status === 403) return `${name} refused: ${detail}`;
+  return `${name} image error ${res.status}: ${detail}`;
+}
+
 async function openai(prompt: string, apiKey: string): Promise<Drawn> {
   const res = await fetch("https://api.openai.com/v1/images/generations", {
     method: "POST",
@@ -27,7 +45,7 @@ async function openai(prompt: string, apiKey: string): Promise<Drawn> {
       n: 1,
     }),
   });
-  if (!res.ok) throw new Error(`OpenAI image error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(await providerError("OpenAI", res));
   const json = (await res.json()) as { data?: { b64_json?: string }[] };
   const b64 = json.data?.[0]?.b64_json;
   if (!b64) throw new Error("OpenAI returned no image");
@@ -44,7 +62,7 @@ async function gemini(prompt: string, apiKey: string): Promise<Drawn> {
       generationConfig: { responseModalities: ["IMAGE"] },
     }),
   });
-  if (!res.ok) throw new Error(`Gemini image error ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(await providerError("Gemini", res));
   const json = (await res.json()) as {
     candidates?: { content?: { parts?: { inlineData?: { mimeType: string; data: string } }[] } }[];
   };
