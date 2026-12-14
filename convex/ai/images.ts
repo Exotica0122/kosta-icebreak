@@ -36,7 +36,7 @@ async function openai(prompt: string, apiKey: string): Promise<Drawn> {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: process.env.IMAGE_MODEL ?? "gpt-image-1",
+      model: process.env.IMAGE_MODEL ?? "gpt-image-2.6-flare",
       prompt,
       size: "1024x1024",
       quality: "medium",
