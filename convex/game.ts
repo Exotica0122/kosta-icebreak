@@ -163,6 +163,16 @@ async function viewer(ctx: QueryCtx, args: { code: string; seatToken?: string; h
   return { room, me };
 }
 
+async function upcomingImages(ctx: QueryCtx, ids: Id<"characters">[]): Promise<string[]> {
+  const urls: string[] = [];
+  for (const id of ids) {
+    const c = await ctx.db.get(id);
+    const url = c?.imageId ? await ctx.storage.getUrl(c.imageId) : null;
+    if (url) urls.push(url);
+  }
+  return urls;
+}
+
 export const round = query({
   args: auth,
   returns: v.union(
@@ -176,6 +186,7 @@ export const round = query({
       name: v.string(),
       nameEn: v.string(),
       imageUrl: v.union(v.null(), v.string()),
+      upcomingImageUrls: v.array(v.string()),
       clues: v.array(v.string()),
       guessed: v.number(),
       guessers: v.number(),
@@ -209,6 +220,7 @@ export const round = query({
       name: character.name ?? "",
       nameEn: character.nameEn ?? "",
       imageUrl: character.imageId ? await ctx.storage.getUrl(character.imageId) : null,
+      upcomingImageUrls: await upcomingImages(ctx, room.order.slice(roundIdx + 1)),
       clues: (character.clues ?? []).slice(0, clueIdx),
       guessed: guesses.length,
       guessers: Math.max(players.length - 1, 0),

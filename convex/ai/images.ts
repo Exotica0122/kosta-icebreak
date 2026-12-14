@@ -1,9 +1,11 @@
 export type Drawn = { bytes: Uint8Array; mime: string };
 
 export const STYLE =
-  "Cute chibi fantasy character as a die-cut sticker. Thick clean black outlines, flat pastel colours " +
+  "A single die-cut sticker of a cute chibi fantasy character, isolated on a plain solid white background. " +
+  "No scenery, no landscape, no sky, no frame, no background shapes: only the character and at most two small props, " +
+  "surrounded by a thick white sticker border. Thick clean black outlines, flat pastel colours " +
   "(lemon yellow #ffe14d, sky blue #7cc6ff, tomato red #ff5a3c, pink blush), simple rounded shapes, " +
-  "white sticker border, plain off-white background, centred full body, wearing a small masquerade eye mask. " +
+  "centred full body, wearing a small masquerade eye mask. " +
   "No text, no letters, no logos, no realistic human features. Character: ";
 
 function fromBase64(b64: string): Uint8Array {

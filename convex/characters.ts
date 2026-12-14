@@ -184,6 +184,7 @@ export const saveImage = internalMutation({
       await ctx.storage.delete(imageId);
       return null;
     }
+    if (c.imageId && c.imageId !== imageId) await ctx.storage.delete(c.imageId);
     await ctx.db.patch(characterId, { imageId, status: "READY", error: undefined });
     return null;
   },

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
@@ -18,6 +18,12 @@ export function Round({ auth }: { auth: Auth }) {
   const [error, setError] = useState<string | null>(null);
   const now = useNow(!!r?.clueEndsAt);
   const lang = useLang();
+  const upcoming = r?.upcomingImageUrls.join(" ");
+
+  useEffect(() => {
+    if (!upcoming) return;
+    for (const url of upcoming.split(" ")) new Image().src = url;
+  }, [upcoming]);
   if (!r) return <Loading />;
 
   const isHost = !!auth.hostKey;

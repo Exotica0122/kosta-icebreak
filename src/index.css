@@ -202,7 +202,7 @@ legend.qlabel + * { clear: both; }
 .pill.bad { background: #ffb3a6; }
 .pill.plain { background: #fff; color: var(--mute); border-color: #9aa3ad; }
 
-.sticker { flex: none; aspect-ratio: 1; background: #fff; border: 3px solid var(--ink); border-radius: 22%; box-shadow: var(--pop); overflow: hidden; }
+.sticker { flex: none; aspect-ratio: 1; background: repeating-linear-gradient(45deg, #f1f4f8 0 10px, #fff 10px 20px); border: 3px solid var(--ink); border-radius: 22%; box-shadow: var(--pop); overflow: hidden; }
 .sticker img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sticker-blank { width: 100%; height: 100%; background: repeating-linear-gradient(45deg, #f1f4f8 0 10px, #fff 10px 20px); }
 
