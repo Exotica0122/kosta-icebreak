@@ -6,6 +6,12 @@ import { MaskFox } from "../components/MaskFox";
 import { PlayerList } from "../components/PlayerList";
 import { navigate } from "../lib/route";
 import { errorMessage, getSeatToken, setSeatToken } from "../lib/session";
+import { Loading } from "../components/bits";
+import { ProfileForm } from "./ProfileForm";
+import { MaskWaiting } from "./MaskWaiting";
+import { Round } from "./Round";
+import { Unmask } from "./Unmask";
+import { Final } from "./Final";
 
 export function PlayerRoom({ code }: { code: string }) {
   const [seatToken, setToken] = useState(() => getSeatToken(code));
@@ -13,14 +19,23 @@ export function PlayerRoom({ code }: { code: string }) {
   const me = useQuery(api.players.me, seatToken ? { code, seatToken } : "skip");
 
   if (room === undefined || (seatToken && me === undefined)) {
-    return <p className="mute">불러오는 중… Loading</p>;
+    return <Loading />;
   }
   if (room === null) {
     return (
       <div className="stack">
         <h2>방을 못 찾았어요</h2>
-        <p>There's no room with the code <b>{code}</b>. Check it with your 조장.</p>
+        <p>There's no room with the code <b>{code}</b>. Check it with your 조장. If the game is over, the room may have been deleted.</p>
         <button className="btn" onClick={() => navigate("")}>다시 입력 · Try again</button>
+      </div>
+    );
+  }
+  if ((!seatToken || !me) && room.phase !== "LOBBY" && room.phase !== "PROFILE") {
+    return (
+      <div className="stack">
+        <h2>이미 시작했어요</h2>
+        <p>Room {code} is already playing, so new players can't join. Ask your 조장 if you were in it before.</p>
+        <button className="btn secondary" onClick={() => navigate("")}>Home</button>
       </div>
     );
   }
@@ -35,7 +50,18 @@ export function PlayerRoom({ code }: { code: string }) {
       />
     );
   }
-  return <PlayerLobby code={code} seatToken={seatToken} meId={me._id} nickname={me.nickname} />;
+  const auth = { code, seatToken };
+  if (room.phase === "LOBBY") return <PlayerLobby code={code} seatToken={seatToken} meId={me._id} nickname={me.nickname} />;
+  if (room.phase === "PROFILE") return <Profile code={code} seatToken={seatToken} startedAt={room.profileStartedAt} />;
+  if (room.phase === "ROUND") return <Round auth={auth} />;
+  if (room.phase === "UNMASK") return <Unmask auth={auth} />;
+  return <Final auth={auth} />;
+}
+
+function Profile({ code, seatToken, startedAt }: { code: string; seatToken: string; startedAt?: number }) {
+  const mine = useQuery(api.profiles.mine, { code, seatToken });
+  if (mine === undefined) return <Loading />;
+  return mine.submitted ? <MaskWaiting code={code} seatToken={seatToken} /> : <ProfileForm code={code} seatToken={seatToken} startedAt={startedAt} />;
 }
 
 function JoinForm({ code, onJoined }: { code: string; onJoined: (token: string) => void }) {

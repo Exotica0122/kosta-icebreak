@@ -6,24 +6,18 @@ import type { Id } from "../../convex/_generated/dataModel";
 import { PlayerList } from "../components/PlayerList";
 import { navigate } from "../lib/route";
 import { errorMessage, getHostKey, joinUrl } from "../lib/session";
+import { Loading } from "../components/bits";
+import { HostReview } from "./HostReview";
+import { Round } from "./Round";
+import { Unmask } from "./Unmask";
+import { Final } from "./Final";
 
-export function HostLobby({ code }: { code: string }) {
+export function HostRoom({ code }: { code: string }) {
   const hostKey = getHostKey(code) ?? "";
   const isHost = useQuery(api.rooms.checkHost, { code, hostKey });
-  const players = useQuery(api.players.list, { code, hostKey });
-  const kick = useMutation(api.rooms.kick);
-  const [qr, setQr] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const url = joinUrl(code);
-
-  useEffect(() => {
-    QRCode.toDataURL(url, { margin: 1, width: 480, color: { dark: "#161616", light: "#ffffff" } })
-      .then(setQr)
-      .catch(() => setQr(null));
-  }, [url]);
-
-  if (isHost === undefined) return <p className="mute">불러오는 중… Loading</p>;
-  if (!isHost) {
+  const room = useQuery(api.rooms.get, { code });
+  if (isHost === undefined || room === undefined) return <Loading />;
+  if (!isHost || !room) {
     return (
       <div className="stack">
         <h2>이 방의 조장이 아니에요</h2>
@@ -33,6 +27,27 @@ export function HostLobby({ code }: { code: string }) {
       </div>
     );
   }
+  const auth = { code, hostKey };
+  if (room.phase === "LOBBY") return <HostLobby code={code} hostKey={hostKey} />;
+  if (room.phase === "PROFILE") return <HostReview code={code} hostKey={hostKey} />;
+  if (room.phase === "ROUND") return <Round auth={auth} />;
+  if (room.phase === "UNMASK") return <Unmask auth={auth} />;
+  return <Final auth={auth} />;
+}
+
+function HostLobby({ code, hostKey }: { code: string; hostKey: string }) {
+  const players = useQuery(api.players.list, { code, hostKey });
+  const kick = useMutation(api.rooms.kick);
+  const startProfiles = useMutation(api.rooms.startProfiles);
+  const [qr, setQr] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const url = joinUrl(code);
+
+  useEffect(() => {
+    QRCode.toDataURL(url, { margin: 1, width: 480, color: { dark: "#161616", light: "#ffffff" } })
+      .then(setQr)
+      .catch(() => setQr(null));
+  }, [url]);
 
   async function onKick(playerId: Id<"players">, nickname: string) {
     setError(null);
@@ -64,9 +79,14 @@ export function HostLobby({ code }: { code: string }) {
       {error && <p className="error">{error}</p>}
 
       <div className="spacer" />
-      <p className="mute" style={{ textAlign: "center" }}>
-        Profiles come next. Once everyone's in, you'll start the TMI form from here.
-      </p>
+      <p className="mute center-text">Everyone in? Start the TMI form on every phone.</p>
+      <button
+        className="btn"
+        disabled={count < 3}
+        onClick={() => startProfiles({ code, hostKey }).catch((e) => setError(errorMessage(e)))}
+      >
+        {count < 3 ? `Need ${3 - count} more to start` : "TMI 시작 · Start profiles"}
+      </button>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values";
 import type { QueryCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 
 export const MAX_PLAYERS = 12;
 
@@ -60,4 +60,23 @@ export async function requireHost(ctx: QueryCtx, code: string, hostKey: string) 
     throw new ConvexError("Not the host of this room");
   }
   return room;
+}
+
+export async function requirePlayer(ctx: QueryCtx, code: string, seatToken: string) {
+  const room = await roomByCode(ctx, code);
+  const player = await ctx.db
+    .query("players")
+    .withIndex("by_seatToken", (q) => q.eq("seatToken", seatToken))
+    .unique();
+  if (!room || !player || player.roomId !== room._id) {
+    throw new ConvexError("You're not in this room");
+  }
+  return { room, player };
+}
+
+export async function roomPlayers(ctx: QueryCtx, roomId: Id<"rooms">) {
+  return await ctx.db
+    .query("players")
+    .withIndex("by_room", (q) => q.eq("roomId", roomId))
+    .take(MAX_PLAYERS);
 }

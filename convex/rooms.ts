@@ -1,7 +1,9 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { Id } from "./_generated/dataModel";
 import { phase } from "./schema";
-import { randomCode, randomToken, requireHost, roomByCode } from "./lib";
+import { randomCode, randomToken, requireHost, roomByCode, roomPlayers } from "./lib";
 
 export const create = mutation({
   args: {},
@@ -20,10 +22,10 @@ export const create = mutation({
 
 export const get = query({
   args: { code: v.string() },
-  returns: v.union(v.null(), v.object({ code: v.string(), phase })),
+  returns: v.union(v.null(), v.object({ code: v.string(), phase, profileStartedAt: v.optional(v.number()) })),
   handler: async (ctx, { code }) => {
     const room = await roomByCode(ctx, code);
-    return room && { code: room.code, phase: room.phase };
+    return room && { code: room.code, phase: room.phase, profileStartedAt: room.profileStartedAt };
   },
 });
 
@@ -43,6 +45,65 @@ export const kick = mutation({
     const room = await requireHost(ctx, code, hostKey);
     const player = await ctx.db.get(playerId);
     if (player?.roomId === room._id) await ctx.db.delete(playerId);
+    return null;
+  },
+});
+
+export const startProfiles = mutation({
+  args: { code: v.string(), hostKey: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, hostKey }) => {
+    const room = await requireHost(ctx, code, hostKey);
+    if (room.phase !== "LOBBY") return null;
+    const players = await roomPlayers(ctx, room._id);
+    if (players.length < 3) throw new ConvexError("You need at least 3 players to start");
+    await ctx.db.patch(room._id, { phase: "PROFILE", profileStartedAt: Date.now() });
+    return null;
+  },
+});
+
+async function deleteRoom(ctx: MutationCtx, roomId: Id<"rooms">) {
+  for (const table of ["guesses", "rounds"] as const) {
+    const rows = await ctx.db
+      .query(table)
+      .withIndex("by_room_round", (q) => q.eq("roomId", roomId))
+      .take(1000);
+    for (const row of rows) await ctx.db.delete(row._id);
+  }
+  const characters = await ctx.db
+    .query("characters")
+    .withIndex("by_room", (q) => q.eq("roomId", roomId))
+    .take(50);
+  for (const c of characters) {
+    if (c.imageId) await ctx.storage.delete(c.imageId);
+    await ctx.db.delete(c._id);
+  }
+  for (const p of await roomPlayers(ctx, roomId)) await ctx.db.delete(p._id);
+  await ctx.db.delete(roomId);
+}
+
+export const remove = mutation({
+  args: { code: v.string(), hostKey: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { code, hostKey }) => {
+    const room = await requireHost(ctx, code, hostKey);
+    await deleteRoom(ctx, room._id);
+    return null;
+  },
+});
+
+const ROOM_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+
+export const cleanupOld = internalMutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    const old = await ctx.db
+      .query("rooms")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - ROOM_TTL_MS))
+      .take(5);
+    for (const room of old) await deleteRoom(ctx, room._id);
+    if (old.length === 5) await ctx.scheduler.runAfter(0, internal.rooms.cleanupOld, {});
     return null;
   },
 });
