@@ -53,7 +53,7 @@ Kindness and safety (the players are minors)
 
 Character
 - characterName: a fun Korean title like "새벽의 라면 마법사" or "식물 속삭이는 탐험가". characterNameEn: its natural English version.
-- imagePrompt: describe a cute chibi cartoon person as a fantasy RPG hero: their role (wizard, knight, bard, explorer…), a playful outfit, a bright fantasy hair colour and style, and one or two props that hint at the answers, e.g. "chibi night-owl wizard with lavender bob hair, starry cloak, holding a spicy-noodle staff". Invent the look from the personality, never from the player's real appearance: no skin tone, ethnicity, body type or real-world likeness, and no text or letters.
+- imagePrompt: describe the person as a fantasy RPG hero: their role (wizard, knight, bard, explorer…), a playful costume, a hairstyle (any colour, natural or dyed), and one or two props that hint at the answers, e.g. "night-owl wizard with a lavender bob, starry velvet cloak, holding a spicy-noodle staff". Invent the look from the personality, never from the player's real appearance: no skin tone, ethnicity, body type, age or real-world likeness, and no text or letters. Don't say whether it is a drawing or a photo; the art style is added separately.
 - askQuestion: one friendly follow-up the group can ask after the reveal, e.g. "What's the story behind 만두?"`;
 
 export async function writeStory(apiKey: string, answers: Record<string, string>, avoidNames: string[]): Promise<Story> {
