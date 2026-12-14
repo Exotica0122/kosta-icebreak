@@ -8,11 +8,20 @@ import { errorMessage } from "../lib/session";
 import { L, T, useLang } from "../lib/lang";
 
 const PROFILE_MS = 3 * 60 * 1000;
+const draftKey = (code: string) => `kosta.draft.${code}`;
+
+function readDraft(code: string): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(draftKey(code)) ?? "{}") as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
 
 export function ProfileForm({ code, seatToken, startedAt }: { code: string; seatToken: string; startedAt?: number }) {
   const mine = useQuery(api.profiles.mine, { code, seatToken });
   if (mine === undefined) return <Loading />;
-  return <Form code={code} seatToken={seatToken} startedAt={startedAt} initial={mine.answers} />;
+  return <Form code={code} seatToken={seatToken} startedAt={startedAt} initial={{ ...mine.answers, ...readDraft(code) }} />;
 }
 
 function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken: string; startedAt?: number; initial: Record<string, string> }) {
@@ -35,6 +44,7 @@ function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken
   function set(id: string, value: string) {
     const next = { ...answers, [id]: value };
     setAnswers(next);
+    localStorage.setItem(draftKey(code), JSON.stringify(next));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => save({ code, seatToken, answers: next }).catch(() => {}), 700);
   }
@@ -50,6 +60,7 @@ function Form({ code, seatToken, startedAt, initial }: { code: string; seatToken
     setBusy(true);
     try {
       await submit({ code, seatToken, answers });
+      localStorage.removeItem(draftKey(code));
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);

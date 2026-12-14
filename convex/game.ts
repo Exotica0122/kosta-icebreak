@@ -118,13 +118,30 @@ export const nextRound = mutation({
   },
 });
 
+const LATE_GRACE_MS = 6000;
+
+// A tap that reaches the server just after the next clue opened scores at the clue the player saw.
+function clueForGuess(room: Doc<"rooms">, seenClue?: number): number {
+  const current = room.clueIdx ?? 1;
+  if (seenClue !== current - 1 || !room.clueEndsAt) return current;
+  const openedAt = room.clueEndsAt - CLUE_MS;
+  return Date.now() - openedAt <= LATE_GRACE_MS ? seenClue : current;
+}
+
 export const guess = mutation({
-  args: { code: v.string(), seatToken: v.string(), targetId: v.id("players") },
+  args: {
+    code: v.string(),
+    seatToken: v.string(),
+    targetId: v.id("players"),
+    seenRound: v.optional(v.number()),
+    seenClue: v.optional(v.number()),
+  },
   returns: v.null(),
-  handler: async (ctx, { code, seatToken, targetId }) => {
+  handler: async (ctx, { code, seatToken, targetId, seenRound, seenClue }) => {
     const { room, player } = await requirePlayer(ctx, code, seatToken);
     if (room.phase !== "ROUND") throw new ConvexError("Guessing is closed");
     const roundIdx = room.roundIdx ?? 0;
+    if (seenRound !== undefined && seenRound !== roundIdx) return null;
     const character = await ctx.db.get(room.order![roundIdx]);
     if (!character) throw new ConvexError("Round not found");
     if (character.playerId === player._id) throw new ConvexError("You can't guess your own mask");
@@ -138,7 +155,7 @@ export const guess = mutation({
         q.eq("roomId", room._id).eq("roundIdx", roundIdx).eq("playerId", player._id),
       )
       .unique();
-    const atClue = room.clueIdx ?? 1;
+    const atClue = clueForGuess(room, seenClue);
     if (!existing) {
       await ctx.db.insert("guesses", { roomId: room._id, roundIdx, playerId: player._id, targetId, atClue });
     } else if (existing.targetId !== targetId) {

@@ -36,7 +36,7 @@ export function Round({ auth }: { auth: Auth }) {
     setPending(id);
     setError(null);
     try {
-      await guess({ code: auth.code, seatToken: auth.seatToken!, targetId: id });
+      await guess({ code: auth.code, seatToken: auth.seatToken!, targetId: id, seenRound: r!.roundIdx, seenClue: r!.clueIdx });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -114,8 +114,10 @@ export function Round({ auth }: { auth: Auth }) {
             ))}
           </div>
           {error && <p className="error">{error}</p>}
-          <p className="mute center-text">
-            {target && r.myGuess
+          <p className="mute center-text" aria-live="polite">
+            {pending
+              ? T("보내는 중… 연결이 느리면 잠깐 걸려요", "Sending… this can take a moment on a slow connection")
+              : target && r.myGuess
               ? T(
                   `${target.nickname}! 힌트 ${r.myGuess.atClue}에서 골랐어요: 맞으면 ${POINTS[r.myGuess.atClue]}점. 지금 바꾸면 ${POINTS[r.clueIdx]}점.`,
                   `${target.nickname}, locked in at clue ${r.myGuess.atClue} for ${POINTS[r.myGuess.atClue]} if right. Changing now scores ${POINTS[r.clueIdx]}.`,
