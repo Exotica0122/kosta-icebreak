@@ -35,15 +35,15 @@ export function Home() {
   return (
     <>
       <div className="row">
-        <span className="tag">Youth KOSTA · 조 icebreaker</span>
+        <span className="tag">{L("조 TMI 게임", "TMI guessing game")}</span>
         <div className="spacer" />
         <LangToggle />
       </div>
       <div className="row" style={{ alignItems: "flex-end" }}>
         <h1 style={{ flex: 1 }}>
-          TMI
+          Youth KOSTA
           <br />
-          복면가왕
+          Icebreaker
         </h1>
         <div className="card sky tilt-r" style={{ padding: 6, borderRadius: 24 }}>
           <MaskFox size={110} />

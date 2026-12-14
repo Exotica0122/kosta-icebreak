@@ -2,13 +2,13 @@ export type Drawn = { bytes: Uint8Array; mime: string };
 
 const STYLES = {
   photo:
-    "A realistic photograph, like a fun costume photo shoot: a fictional young adult (in their twenties) in a playful fantasy costume, " +
-    "wearing a masquerade eye mask that covers the upper face. Waist-up portrait, centred, friendly expression, natural soft studio lighting, " +
-    "shallow depth of field, plain softly coloured backdrop in warm lemon yellow or sky blue, at most two small props. " +
-    "Wholesome and fully clothed, everyday body, no glamour or beauty retouching, not a celebrity or any real person. " +
-    "No text, no letters, no logos. Character: ",
+    "A realistic candid lifestyle photograph of a fictional young adult (in their twenties) in everyday casual clothes, " +
+    "wearing a simple masquerade eye mask that covers the upper face. One clear subject, centred, waist-up or full body, friendly and relaxed, " +
+    "natural daylight or warm indoor light, shallow depth of field, a real ordinary place, bright cheerful colours. " +
+    "Wholesome and fully clothed, everyday body, no glamour or beauty retouching, no costume, not a celebrity or any real person. " +
+    "No text, no letters, no logos. Scene: ",
   cartoon:
-    "A single die-cut sticker of a cute chibi cartoon person (big head, small body) dressed as a fantasy RPG hero, isolated on a plain solid white background. " +
+    "A single die-cut sticker of a cute chibi cartoon person (big head, small body) in everyday clothes, isolated on a plain solid white background. " +
     "No scenery, no landscape, no sky, no frame, no background shapes: only the character and at most two small props, " +
     "surrounded by a thick white sticker border. Thick clean black outlines, flat pastel colours " +
     "(lemon yellow #ffe14d, sky blue #7cc6ff, tomato red #ff5a3c, pink blush), simple rounded shapes, " +

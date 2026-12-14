@@ -72,7 +72,7 @@ export function Final({ auth }: { auth: Auth }) {
     try {
       const members = f!.stickers.map((s) => ({ nickname: s.nickname, name: s.name, imageUrl: s.imageUrl, traits: traitsOf(s), clues: s.clues }));
       const date = new Date().toLocaleDateString();
-      const blob = await drawGroupCard("TMI 복면가왕", `${T("우리 조", "Our 조", "우리 조 · Our group")} · ${date}`, members);
+      const blob = await drawGroupCard("Youth KOSTA Icebreaker", `${T("우리 조", "Our 조", "우리 조 · Our group")} · ${date}`, members);
       await saveBlob(blob, `tmi-jo-${auth.code}.png`, T("우리 조 카드", "Our 조 card"));
     } catch (e) {
       if (!(e instanceof DOMException && e.name === "AbortError")) {
