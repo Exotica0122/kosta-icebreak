@@ -37,7 +37,7 @@ export const run = internalAction({
       });
       if (!current) return null;
 
-      const image = testMode ? fakeDraw(seed) : await draw(story.imagePrompt);
+      const image = testMode ? fakeDraw(seed) : await draw(story.imagePrompt, input.answers.gender);
       const imageId = await ctx.storage.store(new Blob([image.bytes as BlobPart], { type: image.mime }));
       await ctx.runMutation(internal.characters.saveImage, { characterId, attempt, imageId });
     } catch (e) {

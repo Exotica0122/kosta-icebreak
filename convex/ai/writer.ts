@@ -58,7 +58,7 @@ Character
 
 export async function writeStory(apiKey: string, answers: Record<string, string>, avoidNames: string[]): Promise<Story> {
   const client = new Anthropic({ apiKey });
-  const lines = QUESTIONS.map((q) => `- ${q.en} (${q.ko}): ${answers[q.id] ?? ""}`).join("\n");
+  const lines = QUESTIONS.filter((q) => !q.imageOnly).map((q) => `- ${q.en} (${q.ko}): ${answers[q.id] ?? ""}`).join("\n");
 
   let feedback = "";
   for (let tryNo = 0; tryNo < 2; tryNo++) {

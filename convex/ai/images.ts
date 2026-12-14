@@ -2,7 +2,7 @@ export type Drawn = { bytes: Uint8Array; mime: string };
 
 const STYLES = {
   photo:
-    "A realistic candid lifestyle photograph of a fictional young adult (in their twenties) in everyday casual clothes, " +
+    "A realistic candid lifestyle photograph of a fictional PERSON in everyday casual clothes, " +
     "wearing a simple masquerade eye mask that covers the upper face. One clear subject, centred, waist-up or full body, friendly and relaxed, " +
     "natural daylight or warm indoor light, shallow depth of field, a real ordinary place, bright cheerful colours. " +
     "Wholesome and fully clothed, everyday body, no glamour or beauty retouching, no costume, not a celebrity or any real person. " +
@@ -18,6 +18,11 @@ const STYLES = {
 
 // IMAGE_STYLE=cartoon on Convex switches back to illustrated stickers.
 export const STYLE = process.env.IMAGE_STYLE === "cartoon" ? STYLES.cartoon : STYLES.photo;
+
+const PERSON: Record<string, string> = {
+  male: "young man in his twenties",
+  female: "young woman in her twenties",
+};
 
 function fromBase64(b64: string): Uint8Array {
   const bin = atob(b64);
@@ -84,8 +89,10 @@ async function gemini(prompt: string, apiKey: string): Promise<Drawn> {
   return { bytes: fromBase64(part.inlineData.data), mime: part.inlineData.mimeType };
 }
 
-export async function draw(characterPrompt: string): Promise<Drawn> {
-  const prompt = STYLE + characterPrompt;
+export async function draw(characterPrompt: string, gender?: string): Promise<Drawn> {
+  const person = PERSON[gender ?? ""] ?? "young adult in their twenties";
+  const style = STYLE.replace("PERSON", person).replace("cartoon person", `cartoon ${person.split(" ").slice(0, 2).join(" ")}`);
+  const prompt = style + characterPrompt;
   const provider = process.env.IMAGE_PROVIDER ?? "openai";
   if (provider === "gemini") {
     const key = process.env.GEMINI_API_KEY;

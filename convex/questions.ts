@@ -7,6 +7,8 @@ export type Question = {
   example?: string;
   /** Shown on the group card at the end of the game. */
   shared?: boolean;
+  /** Used only for the picture, never sent to the clue writer. */
+  imageOnly?: boolean;
 };
 
 export type ProfilePage = { ko: string; en: string; note: string; noteKo: string; questions: Question[] };
@@ -25,6 +27,17 @@ export const PROFILE_PAGES: ProfilePage[] = [
     note: "Easy ones first. These become the vaguest clue.",
     noteKo: "쉬운 것부터! 제일 애매한 힌트가 돼요.",
     questions: [
+      {
+        id: "gender",
+        ko: "성별",
+        en: "Gender",
+        kind: "choice",
+        imageOnly: true,
+        options: [
+          { value: "male", label: "Male", labelKo: "남자" },
+          { value: "female", label: "Female", labelKo: "여자" },
+        ],
+      },
       {
         id: "mbti",
         ko: "MBTI",
