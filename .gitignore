@@ -27,3 +27,5 @@ dist-ssr
 .remember/
 .playwright-mcp/
 recordings/
+.vercel
+.env*
