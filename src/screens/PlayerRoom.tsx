@@ -35,7 +35,7 @@ export function PlayerRoom({ code }: { code: string }) {
       />
     );
   }
-  return <PlayerLobby code={code} meId={me._id} nickname={me.nickname} />;
+  return <PlayerLobby code={code} seatToken={seatToken} meId={me._id} nickname={me.nickname} />;
 }
 
 function JoinForm({ code, onJoined }: { code: string; onJoined: (token: string) => void }) {
@@ -92,8 +92,8 @@ function JoinForm({ code, onJoined }: { code: string; onJoined: (token: string) 
   );
 }
 
-function PlayerLobby({ code, meId, nickname }: { code: string; meId: Id<"players">; nickname: string }) {
-  const players = useQuery(api.players.list, { code });
+function PlayerLobby({ code, seatToken, meId, nickname }: { code: string; seatToken: string; meId: Id<"players">; nickname: string }) {
+  const players = useQuery(api.players.list, { code, seatToken });
   return (
     <>
       <div className="topbar">

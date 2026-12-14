@@ -10,7 +10,7 @@ import { errorMessage, getHostKey, joinUrl } from "../lib/session";
 export function HostLobby({ code }: { code: string }) {
   const hostKey = getHostKey(code) ?? "";
   const isHost = useQuery(api.rooms.checkHost, { code, hostKey });
-  const players = useQuery(api.players.list, { code });
+  const players = useQuery(api.players.list, { code, hostKey });
   const kick = useMutation(api.rooms.kick);
   const [qr, setQr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

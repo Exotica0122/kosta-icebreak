@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { phase } from "./schema";
 import { randomCode, randomToken, requireHost, roomByCode } from "./lib";
@@ -8,7 +8,10 @@ export const create = mutation({
   returns: v.object({ code: v.string(), hostKey: v.string() }),
   handler: async (ctx) => {
     let code = randomCode();
-    while (await roomByCode(ctx, code)) code = randomCode();
+    for (let tries = 0; await roomByCode(ctx, code); tries++) {
+      if (tries >= 20) throw new ConvexError("Couldn't make a room code. Try again.");
+      code = randomCode();
+    }
     const hostKey = randomToken();
     await ctx.db.insert("rooms", { code, hostKey, phase: "LOBBY" });
     return { code, hostKey };

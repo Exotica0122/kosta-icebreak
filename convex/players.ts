@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
-import { MAX_PLAYERS, randomToken, roomByCode } from "./lib";
+import { MAX_PLAYERS, canSeeRoom, cleanNickname, randomToken, roomByCode } from "./lib";
 
 export const join = mutation({
   args: { code: v.string(), nickname: v.string() },
@@ -12,7 +12,7 @@ export const join = mutation({
       throw new ConvexError("This game has already started");
     }
 
-    const name = nickname.trim().replace(/\s+/g, " ");
+    const name = cleanNickname(nickname);
     if (name.length < 1 || name.length > 12) {
       throw new ConvexError("Nickname must be 1–12 characters");
     }
@@ -61,11 +61,11 @@ export const me = query({
 });
 
 export const list = query({
-  args: { code: v.string() },
+  args: { code: v.string(), seatToken: v.optional(v.string()), hostKey: v.optional(v.string()) },
   returns: v.array(v.object({ _id: v.id("players"), nickname: v.string() })),
-  handler: async (ctx, { code }) => {
+  handler: async (ctx, { code, seatToken, hostKey }) => {
     const room = await roomByCode(ctx, code);
-    if (!room) return [];
+    if (!room || !(await canSeeRoom(ctx, room, { seatToken, hostKey }))) return [];
     const players = await ctx.db
       .query("players")
       .withIndex("by_room", (q) => q.eq("roomId", room._id))
