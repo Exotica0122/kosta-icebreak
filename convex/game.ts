@@ -118,9 +118,9 @@ export const nextRound = mutation({
   },
 });
 
-const LATE_GRACE_MS = 6000;
+const LATE_GRACE_MS = 4000;
 
-// A tap that reaches the server just after the next clue opened scores at the clue the player saw.
+// A first guess that reaches the server just after the next clue opened scores at the clue the player saw.
 function clueForGuess(room: Doc<"rooms">, seenClue?: number): number {
   const current = room.clueIdx ?? 1;
   if (seenClue !== current - 1 || !room.clueEndsAt) return current;
@@ -155,11 +155,11 @@ export const guess = mutation({
         q.eq("roomId", room._id).eq("roundIdx", roundIdx).eq("playerId", player._id),
       )
       .unique();
-    const atClue = clueForGuess(room, seenClue);
     if (!existing) {
+      const atClue = clueForGuess(room, seenClue);
       await ctx.db.insert("guesses", { roomId: room._id, roundIdx, playerId: player._id, targetId, atClue });
     } else if (existing.targetId !== targetId) {
-      await ctx.db.patch(existing._id, { targetId, atClue });
+      await ctx.db.patch(existing._id, { targetId, atClue: room.clueIdx ?? 1 });
     }
     return null;
   },
