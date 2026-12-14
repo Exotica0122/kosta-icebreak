@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canSeeRoom, requireHost, requirePlayer, roomByCode, roomPlayers } from "./lib";
 import { MIN_PLAYERS } from "./rules";
+import { SHARED_QUESTIONS } from "./questions";
 
 export const CLUE_MS = 35_000;
 const POINTS = [0, 300, 200, 100];
@@ -329,7 +330,15 @@ export const final = query({
       bestFooler: v.union(v.null(), v.object({ nickname: v.string(), fooled: v.number() })),
       sharpestEye: v.union(v.null(), v.object({ nickname: v.string(), count: v.number() })),
       stickers: v.array(
-        v.object({ nickname: v.string(), name: v.string(), imageUrl: v.union(v.null(), v.string()), isMe: v.boolean() }),
+        v.object({
+          nickname: v.string(),
+          name: v.string(),
+          nameEn: v.string(),
+          imageUrl: v.union(v.null(), v.string()),
+          isMe: v.boolean(),
+          clues: v.array(v.string()),
+          traits: v.record(v.string(), v.string()),
+        }),
       ),
     }),
   ),
@@ -340,6 +349,7 @@ export const final = query({
     if (room.phase !== "FINAL") return null;
     const players = await roomPlayers(ctx, room._id);
     const nick = new Map(players.map((p) => [p._id, p.nickname]));
+    const byId = new Map(players.map((p) => [p._id, p]));
     const rounds = await ctx.db
       .query("rounds")
       .withIndex("by_room_round", (q) => q.eq("roomId", room._id))
@@ -361,11 +371,17 @@ export const final = query({
     const stickers = await Promise.all(
       (room.order ?? []).map(async (id) => {
         const c = await ctx.db.get(id);
+        const answers = (c && byId.get(c.playerId)?.answers) ?? {};
+        const traits: Record<string, string> = {};
+        for (const q of SHARED_QUESTIONS) if (answers[q.id]) traits[q.id] = answers[q.id];
         return {
           nickname: (c && nick.get(c.playerId)) ?? "?",
           name: c?.name ?? "",
+          nameEn: c?.nameEn ?? "",
           imageUrl: c?.imageId ? await ctx.storage.getUrl(c.imageId) : null,
           isMe: !!c && me?._id === c.playerId,
+          clues: c?.clues ?? [],
+          traits,
         };
       }),
     );

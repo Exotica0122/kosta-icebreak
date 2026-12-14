@@ -147,11 +147,13 @@ function Field({ q, value, onChange }: { q: Question; value: string; onChange: (
 
 function QLabel({ q }: { q: Question }) {
   const lang = useLang();
-  if (lang === "ko") return <>{q.ko}</>;
-  if (lang === "en") return <>{q.en}</>;
+  const shared = q.shared && <span className="shared-tag">{L("조 카드에 공개", "Shown on your group card")}</span>;
+  if (lang === "ko") return <>{q.ko}{shared}</>;
+  if (lang === "en") return <>{q.en}{shared}</>;
   return (
     <>
       {q.ko} <small>· {q.en}</small>
+      {shared}
     </>
   );
 }

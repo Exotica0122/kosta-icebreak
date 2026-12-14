@@ -5,6 +5,8 @@ export type Question = {
   kind: "choice" | "text";
   options?: { value: string; label: string; labelKo?: string }[];
   example?: string;
+  /** Shown on the group card at the end of the game. */
+  shared?: boolean;
 };
 
 export type ProfilePage = { ko: string; en: string; note: string; noteKo: string; questions: Question[] };
@@ -28,6 +30,7 @@ export const PROFILE_PAGES: ProfilePage[] = [
         ko: "MBTI",
         en: "Your MBTI",
         kind: "choice",
+        shared: true,
         options: [...MBTI.map((m) => ({ value: m, label: m })), { value: "?", label: "Not sure", labelKo: "몰라요" }],
       },
       {
@@ -35,6 +38,7 @@ export const PROFILE_PAGES: ProfilePage[] = [
         ko: "아침형? 저녁형?",
         en: "Morning person or night owl?",
         kind: "choice",
+        shared: true,
         options: [
           { value: "morning", label: "Morning", labelKo: "아침형" },
           { value: "night", label: "Night owl", labelKo: "저녁형" },
@@ -57,13 +61,14 @@ export const PROFILE_PAGES: ProfilePage[] = [
     note: "The middle clue. Hobbies and little habits are perfect here.",
     noteKo: "두 번째 힌트예요. 취미나 작은 습관이 딱 좋아요.",
     questions: [
-      { id: "hobby", ko: "취미", en: "A hobby you love", kind: "text", example: "drawing, bouldering, baking" },
+      { id: "hobby", ko: "취미", en: "A hobby you love", kind: "text", example: "drawing, bouldering, baking", shared: true },
       { id: "habit", ko: "나만의 이상한 습관", en: "A weird habit of yours", kind: "text", example: "I name my plants" },
       {
         id: "superpower",
         ko: "갖고 싶은 초능력",
         en: "A superpower you'd want",
         kind: "text",
+        shared: true,
         example: "teleporting straight into bed",
       },
     ],
@@ -87,6 +92,7 @@ export const PROFILE_PAGES: ProfilePage[] = [
 ];
 
 export const QUESTIONS = PROFILE_PAGES.flatMap((p) => p.questions);
+export const SHARED_QUESTIONS = QUESTIONS.filter((q) => q.shared);
 export const MAX_ANSWER = 80;
 
 export function isComplete(answers: Record<string, string>): boolean {
