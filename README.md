@@ -6,6 +6,18 @@ It was built for a Korean-English youth camp in a loud hall without a projector,
 
 **Live:** https://kosta-icebreak.vercel.app
 
+![One round on four phones: the host's, then three players'. The clues appear one by one, everyone guesses, and the mask comes off on every phone at once.](docs/media/round.gif)
+
+<sub>One round, sped up. Left to right: the host's phone, then Sam, Mia and Jae. ▶ [Watch a whole game (2 min, MP4)](docs/media/full-game.mp4)</sub>
+
+## Screenshots
+
+| Lobby | Profile form | Host review | A round |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/media/lobby.png" width="200" alt="Host lobby with a QR code and room code"> | <img src="docs/media/form.png" width="200" alt="Bilingual profile form with gender, MBTI and morning/night questions"> | <img src="docs/media/review.png" width="200" alt="Host reviewing a generated mask before the game"> | <img src="docs/media/round.png" width="200" alt="A round on clue 2 with the guess buttons"> |
+| **Unmask** | **Leaderboard** | **Group card** | |
+| <img src="docs/media/unmask.png" width="200" alt="Unmask screen showing who was behind the mask and the points"> | <img src="docs/media/final.png" width="200" alt="Final leaderboard, awards and sticker sheet"> | <img src="docs/media/group-card.jpg" width="200" alt="Saved group card image listing everyone's traits and clues"> | |
+
 ## How a game goes
 
 1. The group leader creates a room and shows the QR code. Players scan it and pick a nickname, with no login.
