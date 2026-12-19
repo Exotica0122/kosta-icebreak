@@ -29,3 +29,4 @@ dist-ssr
 recordings/
 .vercel
 .env*
+!.env.example
